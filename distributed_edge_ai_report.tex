@@ -1164,6 +1164,92 @@ These warm-starting and continuous flow-redistribution properties directly
 motivate the edge-hosted \texttt{DynamicPhysarumSolver} implemented in this
 project for CARLA \texttt{Town04} navigation.
 
+\section{Comparison of Graph Search, Physarum Solver, and Slime Mould Optimization}
+
+When positioning bio-inspired navigation within modern autonomous-vehicle
+software stacks, it is important to distinguish deterministic graph search
+(such as \texttt{A*} combined with Contraction Hierarchies used in navigation
+services like Google Maps), the Kirchhoff fluid-tube \textbf{Dynamic Physarum
+Solver}, and stochastic population-based \textbf{Slime Mould Algorithm (SMA)}
+metaheuristics. Table~\ref{tab:graph-vs-sma} summarizes the core trade-offs
+between deterministic graph planners and stochastic SMA optimizers.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Comparative Analysis of Deterministic Graph Search (\texttt{A*} + Contraction Hierarchies) vs.\ Slime Mould Algorithm (SMA).}
+  \label{tab:graph-vs-sma}
+  \begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.19\textwidth}
+    >{\raggedright\arraybackslash}p{0.385\textwidth}
+    >{\raggedright\arraybackslash}X}
+    \toprule
+    Feature & \texttt{A*} + Contraction Hierarchies (e.g., Google Maps) & Slime Mould Algorithm (SMA) \\
+    \midrule
+    Algorithm Type & Deterministic graph search (exact shortest-path computation) & Metaheuristic / swarm intelligence (iterative trial-and-error search) \\
+    Execution Speed & Milliseconds across millions of pre-indexed roads & Seconds to minutes (requires hundreds of population iterations) \\
+    Path Consistency & Deterministic; always returns the identical optimal path for fixed edge weights & Stochastic; varies slightly across runs due to randomized exploration \\
+    Map Preprocessing & Heavy (precomputes highway shortcuts and road graph structure in advance) & None (explores unmapped environments directly from sensor observations) \\
+    Fault Tolerance & Outputs a single optimal path; must recalculate upon road blockages & Naturally retains backup candidate paths via positive/negative feedback \\
+    Best Use Case & Consumer GPS, structured paved roads, and turn-by-turn driving directions & Autonomous drones/robots, unstructured terrain, and multi-objective logistics \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Architectural Distinction and Position of Dynamic Physarum}
+
+Graph-based engines view the environment strictly as structured intersections
+(nodes) and weighted road links (edges), relying on precomputed highway
+shortcuts to answer turn-by-turn street queries in milliseconds with exact
+repeatability. Conversely, a stochastic SMA optimizer treats navigation as an
+open search landscape where virtual agents explore continuous space and
+gradually converge through oscillatory positive and negative feedback waves.
+Wait times of several seconds and non-deterministic route variance make pure
+metaheuristic SMA unsuitable for consumer turn-by-turn road GPS, whereas
+pre-mapped \texttt{A*} cannot operate where maps do not exist or multiple
+conflicting mission objectives must be balanced simultaneously.
+
+The fluid-tube \textbf{Dynamic Physarum Solver} implemented in this project sits
+architecturally in the middle ground between both paradigms: like
+\texttt{A*}, it executes over a structured, legally connected road graph
+(\texttt{Town04}) so traffic rules and lane topology are always respected;
+like swarm methods, it maintains iterative fluid-tube conductivity memory ($D$)
+rather than discarding prior search state, preserving backup corridors and
+enabling warm-started dynamic rerouting ($22.9$--$38.8$\,ms) when obstacles
+alter edge costs.
+
+\subsection{Relevance to Unstructured Navigation, Edge Compute, and Hybrid Stacking}
+
+Evaluating stochastic SMA principles alongside graph-based Physarum routing
+highlights four capabilities relevant to autonomous edge systems:
+\begin{enumerate}\raggedright
+  \item \textbf{Operation Without Pre-Mapped Roads:} Unlike \texttt{A*} or
+  Contraction Hierarchies, continuous-space bio-inspired exploration requires
+  no prior road network, using live depth, LiDAR, or ultrasonic occupancy
+  readings to carve drivable corridors across unstructured or off-road terrain.
+  \item \textbf{Multi-Objective Path Optimization:} Through a composite fitness
+  function, bio-inspired planners can jointly balance waypoint distance,
+  obstacle clearance buffers, steering curvature smoothness, terrain
+  roughness, and battery/energy consumption rather than minimizing length alone.
+  \item \textbf{Dynamic Obstacle Avoidance and Trap Escape:} Positive/negative
+  feedback oscillation enables continuous adaptation to shifting hazards and
+  prevents greedy trapping inside U-shaped obstacles or local dead ends.
+  \item \textbf{Lightweight Footprint for Edge Hardware:} Operating via
+  compact vector updates instead of heavy neural weights makes bio-inspired
+  planners well suited to dual-board or constrained edge processors alongside
+  perception inference.
+\end{enumerate}
+
+In practical autonomous-vehicle stacks, these trade-offs motivate a
+\textbf{hybrid two-layer architecture}: a \textbf{Global Layer} running graph-based
+routing (such as \texttt{A*} or our Node~2 \texttt{DynamicPhysarumSolver})
+over structured road networks to generate topologically legal waypoints, paired
+with a \textbf{Local Trajectory Layer} (such as lightweight continuous-space SMA
+or Frenet spline optimization on Node~1) to smooth vehicle kinematics and
+maneuver around unstructured obstacles between waypoints.
+
 \chapter{Methodology}
 
 The project has progressed from initial CARLA data gathering and latency
@@ -2507,10 +2593,12 @@ fusion (\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak p
 across Node~1 and Node~2 while quantifying bandwidth, pose/time freshness,
 and multi-vehicle detection AP; (2) training and benchmarking
 \texttt{FusedControlModel} closed-loop across collected multimodal
-\texttt{fusion\_\allowbreak data/} episodes; and (3) extending graph-level
-Dynamic Physarum detours with intra-lane curvature-continuous Frenet
-overtaking maneuvers alongside embedded automotive hardware deployment.
-All reported measurements remain simulator- and benchmark-specific; no
+\texttt{fusion\_\allowbreak data/} episodes; and (3) implementing a hybrid two-layer navigation stack that pairs
+global graph-level Dynamic Physarum routing on Node~2 with continuous-space
+local trajectory planning (e.g., lightweight SMA or curvature-continuous
+Frenet overtaking) on Node~1 for unstructured and intra-lane maneuvers,
+alongside validation on embedded automotive edge hardware. All reported
+measurements remain simulator- and benchmark-specific; no
 real-vehicle road safety or deployment claim is made.
 
 \begin{thebibliography}{99}
