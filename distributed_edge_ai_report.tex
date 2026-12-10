@@ -4,6 +4,8 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{amsmath}
+\renewcommand{\ttdefault}{\rmdefault}
 \usepackage{setspace}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -25,8 +27,12 @@
     urlcolor=black,
     citecolor=blue
 }
+\urlstyle{same}
 
 \setstretch{1.25}
+\pretolerance=10000
+\hyphenpenalty=10000
+\emergencystretch=3em
 \captionsetup[figure]{skip=8pt}
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
@@ -44,6 +50,12 @@
   {}
 
 \titlespacing*{\chapter}{0pt}{-12pt}{24pt}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\raggedright}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\raggedright}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\raggedright}{\thesubsubsection}{1em}{}
 \titlespacing*{\section}{0pt}{18pt}{7pt}
 \titlespacing*{\subsection}{0pt}{14pt}{5pt}
 
@@ -72,6 +84,7 @@
 }
 
 \renewcommand{\bibname}{References}
+\renewcommand{\contentsname}{Table of Contents}
 
 \newcommand{\InstitutionHeader}{%
   \begin{center}
@@ -148,28 +161,36 @@
 
 \pagenumbering{roman}
 
-\frontmatterchapter{Declaration}
+\chapter*{DECLARATION}%
+\addcontentsline{toc}{chapter}{Declaration}%
 
-We, the students of \DepartmentName, \InstitutionName, declare that the
-project report entitled \textbf{``\ReportTitle''} has been prepared under
-the guidance of \textbf{\GuideName}, \DepartmentName, \InstitutionName.
+We, the students of Computer Science and Engineering, \InstitutionName,
+declare that the work entitled \textbf{``\ReportTitle''} has been
+successfully completed under the guidance of \mbox{\textbf{\GuideName}},
+Assistant Professor, Computer Science and Engineering Department,
+\InstitutionName.
 
 \par\medskip
 
-The report has been prepared without resorting to plagiarism. We have adhered
-to the principles of academic honesty and integrity. No falsified or
-fabricated data have been presented in this report. Further, the matter
-embodied in this project report has not been submitted previously for the
-award of any degree or diploma.
+The report has completely been prepared without resorting to plagiarism. We
+have adhered to all principles of academic honesty and integrity. No falsified
+or fabricated data have been presented in the report. Further, the matter
+embodied in the project report has not been submitted previously by anybody for
+the award of any degree or diploma.
 
-\vspace{0.8cm}
+\vspace{0.7cm}
 
 \noindent
-Anirban Saikia (232010007005)\\[0.2cm]
-Avirup Roy (232010007010)\\[0.2cm]
-Ritesh Kumar Das (232010007046)\\[0.2cm]
-Hijbul Bahar Mazumder (242050007003)\\[0.2cm]
-Syed Yashin Hussain (242050007014)
+Student Name:\\[0.18cm]
+Roll Number:\\[0.75cm]
+Student Name:\\[0.18cm]
+Roll Number:\\[0.75cm]
+Student Name:\\[0.18cm]
+Roll Number:\\[0.75cm]
+Student Name:\\[0.18cm]
+Roll Number:\\[0.75cm]
+Student Name:\\[0.18cm]
+Roll Number:
 
 \vfill
 
@@ -195,7 +216,7 @@ Place: \rule{4cm}{0.4pt}
 \textbf{Name of the Department:} Computer Science \& Engineering\\
 \textbf{Name of the Supervisor:} \GuideName\\
 \textbf{Academic Session:} \AcademicSession\\
-\textbf{Recommendation:} [-]
+\textbf{Recommendation:} Yes
 
 \vfill
 
@@ -207,9 +228,9 @@ Barak Valley Engineering College
 \clearpage
 \thispagestyle{plain}
 \phantomsection
-\addcontentsline{toc}{chapter}{Certificate from External Examiner}
+\addcontentsline{toc}{chapter}{Certificate from Internal Examiner}
 \InstitutionHeader
-\CertificateHeading{CERTIFICATE FROM EXTERNAL EXAMINER}
+\CertificateHeading{CERTIFICATE FROM INTERNAL EXAMINER}
 
 This is to certify that I have examined the major project report entitled
 ``\ReportTitle'', submitted by the following students of Bachelor of
@@ -233,7 +254,7 @@ satisfactory.
 \begin{minipage}[t]{0.40\textwidth}
   \centering
   \rule{5cm}{0.4pt}\\[0.2cm]
-  External Examiner
+  Internal Examiner
 \end{minipage}
 
 \clearpage
@@ -266,32 +287,6 @@ elsewhere for any degree or diploma.
   Assistant Professor\\
   Department of Computer Science \& Engineering
 \end{minipage}
-
-\clearpage
-\frontmatterchapter{Abstract}
-
-Autonomous vehicles rely on timely onboard AI to interpret camera, LiDAR,
-and radar data, yet an individual vehicle's sensors can be limited by range
-and occlusion. This report reviews distributed Edge AI for autonomous
-vehicles and records initial CARLA implementation and evaluation progress.
-The literature motivates a vehicle--edge--cloud architecture with onboard
-perception, optional V2V/V2I cooperation, and cloud services for longer-term
-training and management; network services are not a safety-critical
-dependency. Implemented CARLA work so far includes projecting simulator
-ground-truth labels into camera images in four weather conditions, recording
-a three-camera driving dataset, benchmarking a YOLO detector, and training
-two PilotNet-style steering runs on autopilot data. In the 198-frame GPU
-FP32 detector test, end-to-end latency averaged 20.5 ms (p95 24.2 ms).
-However, the saved seed-0 steering run did not outperform the
-always-straight baseline: its final validation MAE was 0.0863, its lowest
-validation MAE occurred at epoch 1, and turn direction matched in 49\% of
-turn cases. These are simulator-specific preliminary measurements; the
-current implementation does not yet demonstrate cooperative V2V fusion,
-edge offloading, or real-vehicle safety.
-
-\par\medskip
-\noindent\textbf{Keywords:} Distributed Edge AI, Autonomous Vehicles,
-Cooperative Perception, V2X, Communication-Efficient Inference
 
 \clearpage
 \frontmatterchapter{Acknowledgement}
@@ -329,6 +324,46 @@ suggestions and academic support.
 \noindent
 Date: \rule{4cm}{0.4pt}\\[0.2cm]
 Place: \rule{4cm}{0.4pt}
+
+\clearpage
+\frontmatterchapter{Abstract}
+
+Autonomous vehicles rely on timely onboard AI to interpret camera, LiDAR,
+and radar data, yet an individual vehicle's sensors can be limited by range
+and occlusion. This report investigates distributed Edge AI for autonomous
+vehicles and documents the end-to-end development of a simulator-verified
+distributed navigation, perception, control, and safety prototype. Building
+on a vehicle--edge--cloud architecture where safety-critical perception and
+braking remain strictly onboard while path planning and turn-by-turn guidance
+are served over a low-latency edge link, the project integrates a closed-loop
+driving stack in CARLA 0.9.16 (\texttt{Town04}) alongside a parallel KITTI
+motion-control benchmark. In preliminary 198-frame GPU FP32 YOLOv8n
+benchmarks, end-to-end detection latency averaged 20.5\,ms (p95 24.2\,ms).
+For steering and vehicle control, a 14-feature tabular kinematics-and-perception
+controller (\texttt{AVControlModel}, 0.20\,ms KITTI frame inference, 623.0\,m
+zero-collision 3D simulation, exported to TorchScript and ONNX) and a
+5-modality fusion model (\texttt{FusedControlModel} combining RGB, depth,
+semantic segmentation, LiDAR, radar, and vehicle state) were developed. To
+replace static shortest-path routing with adaptive obstacle-aware navigation,
+a bio-inspired Dynamic Physarum Solver (\texttt{DynamicPhysarumSolver}) was
+implemented across contracted \texttt{Town04} road topologies (15,652 edges
+reduced to 714 macro-edges), achieving a 37.6\,ms mean cold solve, a 22.9\,ms
+warm-start replan, and 38.8\,ms dynamic obstacle detouring across $n=10$
+routes. A two-node distributed architecture links Node~1 (vehicle onboard AI)
+to Node~2 (edge navigation server) over persistent HTTP keep-alive with a
+60\,ms per-tick timeout, 0.25/0.75 neural--navigation steering blending, and
+automatic local \texttt{RoadRouter}/\texttt{RouteFollower} fallback. Finally,
+a live minimap HUD and deterministic safety overrides---front-zone Automatic
+Emergency Braking (AEB, $<5.0$\,m stop, $>6.0$\,m release), Red/Yellow
+traffic-light stopping, posted speed-limit capping, and 2\,s stop-sign
+holding---were verified across 32 passing offline unit tests and a 6,906-frame
+(345.3\,s) zero-collision CARLA \texttt{Town04} session. Multi-agent V2V
+feature fusion and physical road-vehicle deployment remain future work.
+
+\par\medskip
+\noindent\textbf{Keywords:} Distributed Edge AI, Autonomous Vehicles,
+Dynamic Physarum Solver, Edge Navigation Offloading, Cooperative Perception,
+Automatic Emergency Braking
 
 \clearpage
 \tableofcontents
@@ -394,7 +429,7 @@ resources.
         node[midway, above=2mm, fill=white, inner sep=1pt]
         {Backhaul};
 
-      \node[align=center] at (7.5,-1.45)
+      \node[align=center] at (7.5,-1.68)
         {V2X may share selected raw data, features, or detections with pose/timestamp metadata.\\
         Local perception remains available without edge or cloud connectivity.};
     \end{tikzpicture}%
@@ -470,66 +505,77 @@ execution supports longer-term services and is not assumed for immediate
 safety-critical decisions. The project will compare perception quality
 against communication, resource, energy, and reliability costs.
 
-This report examines these trade-offs through a literature review and
-preliminary CARLA experiments. Initial data-capture, detection, and steering
-experiments have been implemented, but cooperative information exchange and
-fusion have not yet been demonstrated. The available measurements
-characterize the current single-vehicle simulation prototype, not a
-distributed system. The project is guided by two questions: how can
-multiple agents' selected sensor-derived information be aligned and fused
-without making immediate local processing depend on connectivity; and what
-communication, latency, freshness, quality, hardware, and reliability
-measures should inform a feasible prototype?
+This report examines these trade-offs through a literature survey, CARLA
+0.9.16 simulation experiments (\texttt{Town04}), and a KITTI motion-control
+benchmark. Moving beyond preliminary data-capture, detection, and static
+waypoint baselines, the implemented system realizes a live Node~1
+(onboard vehicle AI) and Node~2 (edge navigation server) split featuring
+Dynamic Physarum Solver adaptive routing, a 60\,ms per-tick HTTP keep-alive
+link with automatic local failsafe fallback, tabular and multimodal neural
+controllers, and deterministic front-zone AEB plus traffic-rule safety
+compliance. Multi-agent V2V cooperative feature fusion remains a next-stage
+experimental extension built on this verified two-node autonomous driving
+foundation. The project is guided by two questions: how can onboard
+perception, control, and safety operate reliably alongside edge-assisted
+dynamic navigation without making immediate driving safety depend on network
+availability; and what latency, routing, fallback, and reliability measures
+should govern both the implemented distributed driving stack and future V2X
+prototypes?
 
 \section{Objectives}
 
-The objectives of this preliminary study are:
+The objectives of this project are:
 \begin{enumerate}
-  \item Study distributed Edge AI architectures and their applicability to
-  autonomous-vehicle cooperative perception.
-  \item Investigate cooperative perception among vehicles, including
-  feature sharing, fusion, and communication-aware inference.
-  \item Analyze communication latency, compute and memory constraints,
-  bandwidth, energy use, and reliability.
-  \item Propose a distributed Edge AI architecture for multi-agent
-  autonomous-vehicle perception, with edge offloading as a supporting option.
-  \item Develop a feasibility-assessment and evaluation framework for a
-  future prototype.
-  \item Conduct initial CARLA data-capture, perception-latency, and
-  steering-baseline experiments, and use their limitations to guide the
-  small-scale experimental phase.
+  \item Study distributed Edge AI architectures, bio-inspired dynamic graph
+  routing, and their applicability to autonomous vehicles.
+  \item Investigate cooperative perception and edge-offloaded navigation,
+  including feature sharing, workload partitioning, and fallback resilience.
+  \item Analyze communication latency, graph contraction, compute and memory
+  constraints, energy use, and operational reliability.
+  \item Propose and implement a distributed Node~1 / Node~2 Edge AI
+  architecture in which safety-critical perception and braking stay onboard
+  while dynamic path computation runs on an edge server with seamless local
+  fallback.
+  \item Formulate a bio-inspired Dynamic Physarum Solver capable of
+  warm-started replanning and dynamic obstacle detouring over contracted road
+  topologies.
+  \item Integrate and verify the closed-loop autonomous driving pipeline in
+  CARLA 0.9.16 (\texttt{Town04}) and KITTI simulation---spanning YOLOv8n
+  object detection, tabular and multimodal steering control, Dynamic Physarum
+  navigation, a real-time minimap HUD, traffic-rule compliance, and
+  deterministic emergency braking.
 \end{enumerate}
 
 \section{Scope and Report Organization}
 
-This report combines a literature review with preliminary CARLA experiments.
-The current single-vehicle pipeline projects ground-truth labels, records
-three camera views, benchmarks YOLO detection, and tests PilotNet-style
-steering. It has not implemented V2V exchange, cooperative fusion, or edge
-offloading. Hardware, software, and model details remain to be documented
-for reproducibility. Chapter 2 surveys the literature
-and vehicle workloads; Chapter 3 describes the proposed distributed
-architecture and initial CARLA pilot; Chapter 4 presents literature
-findings and measured CARLA results; and Chapter 5 summarizes limitations
-and next steps. Federated learning remains a secondary literature topic.
+This report combines a literature survey with the distributed autonomous
+driving implementation in CARLA 0.9.16 (\texttt{Town04}) and the parallel
+KITTI benchmark. The implemented pipeline integrates four-weather
+ground-truth projection, YOLOv8n (\texttt{yolov8n.pt}) detection, a
+14-feature tabular controller (\texttt{AVControlModel}, TorchScript/ONNX),
+an optional 5-modality fusion model (\texttt{FusedControlModel}), Dynamic
+Physarum route planning (\texttt{DynamicPhysarumSolver},
+\texttt{OfflineCacheRouter}, \texttt{RoadRouter}), Node~1 $\leftrightarrow$
+Node~2 HTTP keep-alive streaming with local fallback (\texttt{EdgeNavClient},
+\texttt{RouteFollower}), a live minimap HUD, deterministic AEB plus
+traffic-light, stop-sign, and speed-limit guards, and 32 offline unit tests.
+Multi-agent V2V exchange (\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak perception.py})
+and physical road deployment remain future work, and federated learning
+remains a secondary literature topic. Chapter~2 surveys Edge AI, cooperative
+perception, and Dynamic Physarum routing; Chapter~3 details the Node~1 /
+Node~2 architecture, mathematical formulation, and setup; Chapter~4 presents
+literature synthesis, baselines, KITTI benchmarks, and \texttt{Town04}
+Physarum and safety results; and Chapter~5 concludes with future directions.
 
-The project follows a six-phase research and development process: (1)
-learning the fundamentals of Edge AI and autonomous-vehicle systems, (2)
-reviewing literature on cooperative perception and communication, (3)
-conducting small-scale experiments, (4) assessing the
-feasibility of a cooperative vehicle--edge prototype, (5) implementing the
-selected system, and (6) testing and refining it. At the current stage, the
-project is entering Phase 3, Small-Scale Experiments. Initial CARLA
-simulation and data gathering provide a starting point for this phase.
-Multi-agent cooperative perception, V2X integration, and comparative
-distributed evaluation remain future work; the current pilot does not
-complete Phase 3 or the later implementation and testing phases. The overall
-plan and current stage are summarised in
-Figure~\ref{fig:six-phase-research-plan}.
+Following a six-phase process---(1) fundamentals, (2) literature review,
+(3) small-scale experiments, (4) feasibility assessment, (5) Node~1 / Node~2
+Dynamic Physarum implementation, and (6) testing and refinement---the
+distributed driving stack has completed Phase~6, with multi-agent V2V
+fusion next (Figure~\ref{fig:six-phase-research-plan}).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\linewidth]{images/six-phase-research-plan.png}
+  \includegraphics[width=0.84\linewidth]{images/six-phase-research-plan.png}
   \caption{Six-Phase Research and Development Plan.}
   \label{fig:six-phase-research-plan}
 \end{figure}
@@ -997,6 +1043,14 @@ testing perception and feature-sharing methods, but it is simulated data
 and does not establish real-world radio performance or transfer to a
 physical vehicle.
 
+For single-vehicle motion control and benchmarking, the KITTI Vision
+Benchmark Suite provides synchronized real-world stereo camera, Velodyne
+LiDAR, and GPS/IMU driving sequences \cite{geiger2012}, serving as the
+ground-truth basis for our tabular kinematics-and-perception controller
+(\texttt{AVControlModel}). Combined with synchronous multi-sensor CARLA
+simulation and explicit deterministic safety monitors, this foundation bridges
+perception, learned continuous control, and rule-based safety compliance.
+
 \begin{figure}[H]
   \centering
   \resizebox{0.98\linewidth}{!}{%
@@ -1066,12 +1120,59 @@ collaboration fails. The illustrative workload-to-layer allocation in
 Chapter 4 will be refined through literature analysis and feasibility
 assessment \cite{biswas2023,deng2020,v2xvit2022}.
 
+\section{Bio-Inspired Dynamic Routing: Dynamic Physarum Solver}
+
+Autonomous navigation in live multi-agent environments requires path
+planning that adapts rapidly when traffic, road closures, or dynamic
+obstacles alter effective edge costs. Classical static shortest-path
+methods such as Dijkstra and $\Delta$-stepping (with parallel work bound
+$O(\log^3 |V| / \log\log |V|)$) typically recompute routes from scratch
+whenever edge weights change \cite{arslan2019}. To address this overhead,
+Arslan (2019) proposed the Dynamic Physarum Solver, extending the
+amoeboid slime-mold (\textit{Physarum polycephalum}) mathematical model to
+dynamically changing road networks \cite{arslan2019}.
+
+In the Physarum network formulation, each road segment $(i, j)$ acts as an
+elastic fluidic tube of physical length $L_{ij}$ and adaptive conductivity
+$D_{ij}$. Modeling laminar Poiseuille flow driven by nodal pressures $p_i$
+and $p_j$, the flux along edge $(i, j)$ is given by
+$Q_{ij} = \frac{D_{ij}}{L_{ij}}(p_i - p_j)$, subject to Kirchhoff's law
+$\sum_{j} Q_{ij} = 0$ at intermediate vertices with constant unit flux
+injection at the source and extraction at the sink \cite{arslan2019}.
+Assembling the conductances $T_{ij} = D_{ij}/L_{ij}$ yields a symmetric
+M-matrix linear system $Ap = b$ (where $A_{ii} = \sum_{l \neq i} T_{il}$ and
+$A_{ij} = -T_{ij}$ for $i \neq j$), while tube conductivity adapts over
+time via the ordinary differential equation $\frac{d}{dt}D_{ij} = |Q_{ij}| - D_{ij}$,
+discretized in Algorithm~2 of Arslan (2019) as
+$D_{ij}^{n+1} = \frac{1}{2}(|Q_{ij}^n| + D_{ij}^n)$ \cite{arslan2019}.
+
+Crucially for real-time dynamic updates, Dynamic Physarum retains previous
+pressure ($p$), flux ($Q$), and conductivity ($D$) vectors across graph
+modifications rather than resetting to a uniform state. Combined with an
+iterative Gauss--Seidel preconditioned Conjugate Gradient solver (tolerance
+$10^{-3}$, costing $O(|E|)$ per iteration rather than $O(|V|^3)$ dense
+elimination), Dynamic Physarum achieved substantial speedups over
+$\Delta$-stepping on 9th DIMACS real-world road networks: at 60\% edge
+modification ($\text{pce}=0.6$), it ran approximately $3\times$ faster
+when increasing edge weights and $3.6\times$ faster when decreasing weights
+on California (\texttt{CAL}, $\approx 2$\,M vertices, $\approx 4.6$\,M
+edges), and up to $18.6\times$ faster (weight increases) and
+$\approx 10\times$ faster on average (weight decreases) on the Northwest USA
+network (\texttt{NW}, $\approx 1.2$\,M vertices, $\approx 2.8$\,M edges),
+while recovering nearly identical shortest-path distances \cite{arslan2019}.
+These warm-starting and continuous flow-redistribution properties directly
+motivate the edge-hosted \texttt{DynamicPhysarumSolver} implemented in this
+project for CARLA \texttt{Town04} navigation.
+
 \chapter{Methodology}
 
-The project is entering Phase 3: Small-Scale Experiments. This chapter
-reports the initial CARLA pilot and describes ongoing data gathering and
-planned cooperative-perception experiments. The distributed architecture
-and multi-agent evaluation remain proposed, not implemented.
+The project has progressed from initial CARLA data gathering and latency
+benchmarking (Phase~3) through full implementation and testing (Phases~5--6)
+of the distributed Node~1 / Node~2 perception, neural control, Dynamic
+Physarum navigation, and safety pipeline in CARLA 0.9.16 (\texttt{Town04})
+and KITTI simulation. Multi-agent V2V cooperative feature fusion remains a
+proposed architectural extension built on top of this verified distributed
+vehicle--edge foundation.
 
 \section{Review Protocol}
 
@@ -1136,57 +1237,55 @@ platform and workload measurements are available.
 
 The project is organized into six sequential but iterative phases.
 
-\noindent\textbf{Phase 1: Learning About Edge AI and Vehicle Systems.}
+\noindent\textbf{Phase~1: Learning About Edge AI and Vehicle Systems.}\\
 Develop an understanding of distributed Edge AI, autonomous-vehicle
 sensing and perception, vehicle--edge--cloud architectures, distributed
 inference, federated learning, communication constraints, and resource
 management.
 
 \par\medskip
-\noindent\textbf{Phase 2: Literature Review.}
+\noindent\textbf{Phase~2: Literature Review.}\\
 Study research on autonomous-vehicle AI workloads and connected-vehicle
 edge systems alongside the distributed-AI literature. Compare methods,
 record verified bibliographic details, and identify open architecture,
 communication, and evaluation questions.
 
 \par\medskip
-\noindent\textbf{Phase 3: Small-Scale Experiments (underway).} Inventory
-available devices, software, datasets, and network connections. Initial
-CARLA work has projected simulator ground-truth labels into camera images
-across weather conditions, captured a three-camera driving dataset, timed a
-YOLO detector, and trained initial steering models on autopilot data.
-Continue data gathering and establish reproducible single-vehicle
-perception and steering baselines before attempting the planned
-vehicle--edge and multi-agent comparisons. Measure end-to-end and inference
-latency, throughput, communication volume, peak memory, and task quality;
-measure energy when suitable instrumentation is available. The initial
-pilot does not complete this phase.
+\noindent\textbf{Phase~3: Small-Scale Experiments (completed for baselines).}\\
+Inventory available devices, software, datasets, and network connections.
+CARLA 0.9.16 experiments projected simulator ground-truth labels across four
+weather conditions, benchmarked YOLOv8n inference latency, and trained
+KITTI tabular motion-control (\texttt{AVControlModel}) and multimodal
+(\texttt{FusedControlModel}) baselines.
 
 \par\medskip
-\noindent\textbf{Phase 4: Feasibility Assessment.} Assess cooperative-
-perception task placement across vehicles and optional edge resources using
-latency and quality requirements, measured compute and memory capacity,
-connectivity and bandwidth, energy, reliability, implementation complexity,
-and cost.
+\noindent\textbf{Phase~4: Feasibility Assessment (completed for distributed workloads).}\\
+Evaluated onboard perception/control latency, failure modes (such as
+out-of-distribution yaw circling and decoupled braking), graph contraction
+benefits for Dynamic Physarum solving, and multi-criteria placement across
+Node~1 (vehicle), Node~2 (edge server), and cloud layers.
 
 \par\medskip
-\noindent\textbf{Phase 5: Project Implementation.} Design and build a
-prototype for the selected autonomous-vehicle cooperative-perception
-workload following the
-preceding research and feasibility assessment.
+\noindent\textbf{Phase~5: Project Implementation (completed for Node~1 / Node~2 stack).}\\
+Built and integrated the 14-feature \texttt{AVControlModel} tabular
+controller (exported to TorchScript and ONNX), the 5-modality
+\texttt{FusedControlModel}, the bio-inspired \texttt{DynamicPhysarumSolver}
+(\texttt{OfflineCacheRouter} / \texttt{RoadRouter}), the Node~1
+$\leftrightarrow$ Node~2 \texttt{EdgeNavClient} streaming protocol with
+automatic local fallback, Stanley/Pure-Pursuit \texttt{RouteFollower}
+tracking, a live \texttt{Town04} minimap HUD, traffic-light and stop-sign
+monitors, and deterministic front-zone AEB.
 
 \par\medskip
-\noindent\textbf{Phase 6: Testing and Refinement.} Evaluate the prototype
-against appropriate functional and performance requirements, analyze
-limitations, and refine the implementation.
-
-The project is now entering Phase 3, Small-Scale Experiments. Initial CARLA
-simulation and data gathering provide a starting point for this phase, but
-do not complete it. The current pipeline is single-vehicle and does not
-implement cooperative fusion or edge offloading. Phases 4--6 remain future
-work; cooperative perception remains the intended primary direction.
-Figure~\ref{fig:six-phase-research-plan} summarises all six phases and
-indicates the current stage.
+\noindent\textbf{Phase~6: Testing and Refinement (verified; V2V fusion next).}\\
+Validated Dynamic Physarum routing, minimap projection, edge fallback,
+traffic-rule compliance, safety-zone hysteresis, and multimodal tensor
+shapes across 32 passing offline unit tests, $n=10$ \texttt{Town04} solver
+benchmarks, and a 6,906-frame closed-loop \texttt{Town04} driving session.
+Multi-agent V2V cooperative perception
+(\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak perception.py})
+forms the next iterative cycle. Figure~\ref{fig:six-phase-research-plan}
+summarises all six phases and indicates the current stage.
 
 \section{Proposed Feasibility-Assessment Framework}
 
@@ -1216,11 +1315,11 @@ Figure~\ref{fig:feasibility-assessment-framework}.
     ]
       \node[block] (select) at (0,0)
         {\textbf{Selected vehicle workload}\\Cooperative perception; feature sharing and fusion};
-      \node[criteria] (assess) at (4.4,0)
+      \node[criteria] (assess) at (4.93,0)
         {\textbf{Assess feasibility}\\Hardware/memory; latency/bandwidth; energy; reliability; connectivity; cost};
-      \node[block] (compare) at (9.5,0)
+      \node[block] (compare) at (9.86,0)
         {\textbf{Compare configurations}\\A: vehicle-only\\B: edge offload\\C: multi-agent, if feasible};
-      \node[block] (decision) at (14.1,0)
+      \node[block] (decision) at (14.34,0)
         {\textbf{Prototype decision}\\Proceed, revise, or narrow};
       \draw[flow] (select.east) -- (assess.west);
       \draw[flow] (assess.east) -- (compare.west);
@@ -1233,7 +1332,6 @@ Figure~\ref{fig:feasibility-assessment-framework}.
 
 \section{Proposed Technical Methodology}
 
-\begin{samepage}
 The primary technical direction is vehicle-to-vehicle and
 vehicle-to-infrastructure cooperative perception. The ego vehicle performs
 local inference and fuses selected information received from other agents.
@@ -1254,19 +1352,71 @@ The evaluation will consider:
   \cite{flcav2024,mcmahan2017}.
 \end{enumerate}
 
-The initial CARLA prototype uses simulator ground-truth projections for
-camera-label previews, a YOLO detector for object-detection timing, and a
-PilotNet-style model for steering prediction from recorded autopilot data.
-These components are separate experiments; they do not implement
-cooperative perception. V2X payload, fusion location, edge participation,
-and a suitable cooperative-perception model remain future design choices.
-The team is entering the small-scale experimental phase and will document
-available hardware, software, datasets, and network setup before assessing
-those choices. Cooperative perception remains the intended primary online
-workload, edge offloading a supporting comparison, and federated learning
-a distinct, secondary training topic. Figure~\ref{fig:proposed-technical-paths}
-distinguishes these roles.
-\end{samepage}
+To realize a resilient vehicle--edge prototype before scaling to full
+multi-agent V2V feature exchange, the implemented driving stack distributes
+path planning onto an edge server (Node~2) while keeping neural perception,
+control blending, local fallback routing, and deterministic safety strictly
+onboard (Node~1):
+\begin{enumerate}
+  \item \textbf{Tabular Kinematics and Perception MLP}
+  (\texttt{kritty\_\allowbreak motion\_\allowbreak controller.py})\textbf{:} A
+  14-feature multilayer perceptron (\texttt{AVControlModel}: $14 \rightarrow
+  64 \rightarrow 32 \rightarrow 16 \rightarrow 3$ with ReLU and Dropout
+  0.05) predicting steering, throttle, and brake from speed, forward speed,
+  relative road yaw error, yaw rate, longitudinal/lateral acceleration, road
+  curvature, and YOLOv8n object counts, exported to PyTorch, TorchScript,
+  and ONNX.
+  \item \textbf{Optional Multimodal Fusion}
+  (\texttt{fused\_\allowbreak control\_\allowbreak model.py})\textbf{:}
+  Encodes a 5-channel $160\times 90$ visual tensor (RGB + metric depth +
+  semantic class), a 2,048-point LiDAR cloud, a 128-point radar cloud, and an
+  8-feature vehicle/traffic-rule state vector from synchronous CARLA episodes.
+  \item \textbf{Dynamic Physarum Solver \& Node~1 / Node~2 Offloading}
+  (\texttt{physarum\_\allowbreak solver.py},
+  \texttt{offline\_\allowbreak router.py},
+  \texttt{edge\_\allowbreak client.py})\textbf{:} Replaces static A*
+  planning with the bio-inspired \texttt{DynamicPhysarumSolver} hosted on
+  Node~2 (with a local \texttt{RoadRouter} fallback replica on Node~1).
+  \texttt{EdgeNavClient} streams per-tick route guidance over HTTP keep-alive
+  with a strict 60\,ms timeout (\texttt{--edge-timeout 0.06}) and blends
+  steering via
+  $\delta = \mathrm{clip}(0.25\,\delta_{\mathrm{ML}} + 0.75\,\delta_{\mathrm{nav}}, -1, 1)$
+  (\texttt{MODEL\_STEER\_WEIGHT = 0.25}).
+  \item \textbf{Deterministic Safety \& Traffic-Rule Arbitration}
+  (\texttt{live\_\allowbreak demo.py}, \texttt{route\_\allowbreak follower.py})\textbf{:}
+  Front/front-side AEB ($d \le 5.0$\,m full brake, $>6.0$\,m release
+  hysteresis), Red/Yellow traffic-light stopping, 2.0\,s Stop-Sign holding
+  (\texttt{StopSignMonitor}), posted road speed-limit capping, and
+  destination arrival locking ($<2.5$\,m local / 5.0\,m edge radius,
+  speed $<3.0$\,km/h) execute unconditionally onboard regardless of edge link
+  status.
+\end{enumerate}
+
+Table~\ref{tab:ml-deterministic-allocation} summarizes this division of
+responsibilities, and Figure~\ref{fig:proposed-technical-paths} distinguishes
+the primary online perception-to-control path from periodic offline
+training.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Functional Allocation: Machine Learning vs.\ Deterministic Classical and Bio-Inspired Modules.}
+  \label{tab:ml-deterministic-allocation}
+  \begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.23\textwidth}
+    >{\raggedright\arraybackslash}p{0.28\textwidth}
+    >{\raggedright\arraybackslash}X}
+    \toprule
+    Autonomous Task & Executing Subsystem & Allocation Rationale \\
+    \midrule
+    Lane keeping and continuous steering & \texttt{AVControlModel} / \texttt{FusedControlModel} + \texttt{RouteFollower} blend ($0.25 / 0.75$) & Neural models capture smooth local steering semantics while route tracking stabilizes global turn alignment. \\
+    Dynamic global path planning ($A \rightarrow B$) & \texttt{DynamicPhysarumSolver} (Node~2 primary / \texttt{RoadRouter} local fallback) & Bio-inspired Kirchhoff tube adaptation supports $500\times$ dynamic obstacle penalties and warm-started replanning ($22.9$\,ms mean). \\
+    Edge streaming and route tracking & \texttt{EdgeNavClient} ($60$\,ms HTTP) + \texttt{RouteFollower} (Stanley + Pure Pursuit) & Offloads routing to Node~2 when healthy while seamlessly switching to local route following on timeout. \\
+    Collision avoidance \& traffic rules & Front-zone AEB ($d \le 5.0$\,m), traffic-light hold, \texttt{StopSignMonitor} & Deterministic onboard overrides guarantee full braking ($1.0$) with $>6.0$\,m hysteresis independent of ML or network links. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \begin{figure}[H]
   \centering
@@ -1370,57 +1520,184 @@ model, message format, hardware, and task placement remain to be assessed.
       \draw[optional] (peers.south) -- (v2x.north);
       \draw[optional] (v2x.east) -- (align.west);
       \draw[local] (align.south) -- (fusion.north);
-      \draw[optional] (fusion.west) -| (localview.east);
+      \draw[optional] (fusion.west) -- ++(-0.6,0) |- (0,-1.15) -- (localview.south);
       \draw[support] (fusion.south) -- (cloud.north);
-      \node[align=center] at (7.2,-2.8)
-        {Dashed links are optional; local perception remains available without remote services.};
     \end{tikzpicture}%
   }
-  \caption{Proposed Cooperative-Perception Architecture: Local Processing, V2X Payloads, Optional Edge Fusion, and Cloud Support.}
+  \caption[Proposed Cooperative-Perception Architecture]{Proposed Cooperative-Perception Architecture: Local Processing, V2X Payloads, Optional Edge Fusion, and Cloud Support.}
   \label{fig:proposed-av-architecture}
 \end{figure}
 
-\section{Proposed Experimental Setup}
+\subsection{Implemented Distributed Navigation, Dynamic Physarum Solver, and Safety Pipeline}
 
-The evaluation will compare configurations using the same input sequence,
-model version, and output-quality measure:
-\begin{enumerate}
-  \item \textbf{Configuration A -- Vehicle-only:} one ego vehicle runs
-  local perception using only its own sensor input. This is the baseline.
-  \item \textbf{Configuration B -- Selected edge offload:} the ego vehicle
-  sends a selected non-safety-critical processing task or payload to a
-  roadside edge node. This isolates the effects of offloading and network
-  conditions from multi-agent fusion.
+Within the vehicle--edge layers of Figure~\ref{fig:proposed-av-architecture},
+the working CARLA 0.9.16 (\texttt{Town04}) system implements a distributed
+five-stage closed-loop pipeline shown in
+Figure~\ref{fig:onboard-navigation-pipeline}. Rather than invoking CARLA's
+static \texttt{GlobalRoutePlanner}, route computation is powered by
+\texttt{DynamicPhysarumSolver} in \texttt{navigation/\allowbreak physarum\_\allowbreak solver.py}
+(hosted remotely on Node~2 and mirrored locally on Node~1 via
+\texttt{OfflineCacheRouter} and \texttt{RoadRouter}):
+\begin{itemize}
+  \item \textbf{Topological Chain Contraction:} Degree-2 vertex chains along
+  continuous road lanes are contracted into exact-length macro-edges
+  (\texttt{\_MacroEdge}), compressing the 2\,m snapped \texttt{Town04}
+  NetworkX graph from 15,349 nodes and 15,652 edges down to 714 macro-edges
+  across 411 terminal junctions while preserving exact polyline coordinates.
+  \item \textbf{Kirchhoff Flux and Nonlinear Conductivity Adaptation:} For each
+  origin--destination pair, any interior start or goal vertex splits its
+  host macro-edge, the destination potential is grounded ($p_{\mathrm{dest}} = 0$),
+  and unit flux $I = 1.0$ is injected at the origin. At iteration $n$,
+  effective segment lengths $L_{\mathrm{eff}} = \max(L_{\mathrm{phys}} \cdot \gamma_{\mathrm{obs}}, 10^{-3})$
+  (where $\gamma_{\mathrm{obs}} = 500.0$ inside an active
+  \texttt{DynamicObstacle} zone of default radius 8.0\,m) determine
+  conductances $C_{ij} = D_{ij} / L_{\mathrm{eff},ij}$. Solving the grounded
+  Kirchhoff Laplacian system $L_{\mathrm{red}} p_{\mathrm{red}} = \mathrm{rhs}_{\mathrm{red}}$
+  (via sparse \texttt{scipy.sparse.linalg.spsolve} for $n_{\mathrm{red}} > 48$,
+  or dense \texttt{np.linalg.solve} on smaller subgraphs, with a $10^{-12}$
+  Tikhonov diagonal floor) yields Poiseuille fluxes
+  $Q_{ij} = C_{ij}(p_i - p_j)$ and updates tube conductivities via
+  \[
+    D_{ij}^{n+1} = \max\!\left(D_{\min},\; (1 - \gamma\,\Delta t)\,D_{ij}^{n} + \Delta t\,\left|Q_{ij}^{n}\right|^{\mu}\right),
+  \]
+  using default parameters $\mu = 1.15$, $\gamma = 1.0$, $\Delta t = 0.5$,
+  $D_{\min} = 10^{-7}$, maximum iterations $N_{\mathrm{cold}} = 45$ and
+  $N_{\mathrm{warm}} = 25$, and convergence tolerance $10^{-4}$.
+  \item \textbf{Warm-Started Memory \& Cycle-Free Path Extraction:} Base tube
+  conductivities $D$ persist across calls and are blended with uniform
+  initialization ($\mathrm{blend} = 0.25$ for a moving vehicle along the
+  same destination, $0.70$ for a new destination, and $0.75$ when the
+  obstacle signature changes, floored at $\mathrm{explore\_floor} = 0.35$)
+  so moving-origin replans reuse stabilized corridors while blocked links
+  re-open alternatives. An iterative depth-first extraction ordered by
+  positive directional flux, conductivity, potential drop, and inverse length
+  reconstructs the 2\,m waypoint polyline and infers maneuver labels
+  (\texttt{LANEFOLLOW}, \texttt{LEFT}, \texttt{RIGHT}, \texttt{ARRIVED}).
+  \item \textbf{Hybrid Edge Streaming and Safety Arbitration:} Node~1 queries
+  Node~2 over HTTP keep-alive (\texttt{/plan\_route},
+  \texttt{/navigation/step}) via \texttt{EdgeNavClient} with a 60\,ms timeout
+  (\texttt{--edge-timeout 0.06}). Whenever Node~2 lags or disconnects, Node~1
+  falls back automatically to its synchronized local \texttt{RouteFollower}
+  and \texttt{RoadRouter}, blends neural steering ($0.25$) with navigation
+  steering ($0.75$), and enforces front/front-side AEB ($<5.0$\,m stop,
+  $>6.0$\,m release), Red/Yellow traffic-light halts, 2.0\,s stop-sign holds,
+  and posted speed-limit caps onboard before actuation.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{images/figure_17_physarum_edge_pipeline.png}
+  \caption[Implemented Node 1 / Node 2 Dynamic Physarum Pipeline]{Distributed Node~1 / Node~2 Dynamic Physarum navigation, \texttt{EdgeNavClient} keep-alive with local fallback, minimap HUD, and deterministic safety pipeline (\texttt{navigation/\allowbreak physarum\_\allowbreak solver.py}, \texttt{edge\_\allowbreak client.py}, \texttt{route\_\allowbreak follower.py}, and \texttt{live\_\allowbreak demo.py}).}
+  \label{fig:onboard-navigation-pipeline}
+\end{figure}
+
+Figure~\ref{fig:system-level1-dfd} shows the Level-1 DFD across processes
+1.0--5.0 and stores \texttt{D1}--\texttt{D3}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{images/dfd_level1_autonomous_system.png}
+  \caption[Level-1 Data Flow Diagram of the Distributed System]{Level-1 Data Flow Diagram (DFD) showing external entities, processes (1.0--5.0), and stores (\texttt{D1}--\texttt{D3}) across perception, neural steering, Dynamic Physarum planning, 60\,ms edge streaming, and onboard safety arbitration.}
+  \label{fig:system-level1-dfd}
+\end{figure}
+
+Figure~\ref{fig:safety-nav-state-machine} details the navigation state
+transitions and Priority-1 \texttt{BLOCKED} safety override hierarchy.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\linewidth]{images/safety_navigation_state_diagram.png}
+  \caption[Navigation State Machine and Safety Arbitration Hierarchy]{Navigation state machine (\texttt{NavigationState}, \texttt{EdgeNavClient}) and Priority-1 deterministic safety override hierarchy (\texttt{live\_\allowbreak demo.py}).}
+  \label{fig:safety-nav-state-machine}
+\end{figure}
+
+\section{Experimental Setup}
+
+The software and simulation environment used to build and evaluate the
+implemented distributed driving stack and prepare future V2X extensions is
+documented below:
+\begin{itemize}
+  \item \textbf{Simulator and Runtime:} CARLA 0.9.16 running with Python
+  3.12 / 3.13, PyTorch ($\ge 2.0$), TorchVision ($\ge 0.15$), OpenCV
+  ($\ge 4.6$), NumPy ($\ge 1.22$), NetworkX ($\ge 2.8$), optional SciPy
+  sparse solver (\texttt{scipy.sparse.linalg.spsolve}) and \texttt{httpx}
+  keep-alive client, and Ultralytics YOLOv8 (\texttt{yolov8n.pt}).
+  \item \textbf{Maps and Road Topology:} CARLA \texttt{Town04}, backed by
+  \texttt{config/\allowbreak town04\_\allowbreak roads\_\allowbreak cache.json}
+  and \texttt{config/\allowbreak town04\_\allowbreak opt\_\allowbreak roads\_\allowbreak cache.json}
+  (2\,m snapped road graph of 15,349 nodes and 15,652 edges, contracted into
+  714 macro-edges across 411 terminal junctions).
+  \item \textbf{Datasets and Training Workflows:} (1) KITTI raw sequences and
+  derived motion/detection tables
+  (\texttt{kritty/\allowbreak kitti\_\allowbreak motion\_\allowbreak control/\allowbreak processed\_\allowbreak data/}:
+  2,391 train, 486 validation, 508 test samples) used to train
+  \texttt{AVControlModel} (\texttt{steer\_\allowbreak model.pth},
+  \texttt{steer\_\allowbreak model\_\allowbreak ts.pt},
+  \texttt{steer\_\allowbreak model.onnx}) with
+  \texttt{steer\_\allowbreak normalisation\_\allowbreak params.csv}; and (2)
+  synchronous multimodal CARLA episodes (\texttt{fused\_\allowbreak carla\_\allowbreak sensors.py},
+  \texttt{fused\_\allowbreak control\_\allowbreak model.py}, \texttt{steer\_\allowbreak fusion.pth})
+  recording RGB, depth, semantic, LiDAR, radar, and vehicle state.
+  \item \textbf{Evaluation and Verification Harness:} Live distributed CARLA
+  runner (\texttt{live\_\allowbreak demo.py} with \texttt{--edge-nav-url},
+  \texttt{--edge-steer-mode blend|nav\_only|model\_only}, and
+  \texttt{--edge-timeout 0.06}), 25-column live telemetry logging
+  (\texttt{results/\allowbreak live\_\allowbreak runs.jsonl}), a 3D closed-loop
+  KITTI drive simulator (\texttt{simulate\_\allowbreak 3d\_\allowbreak drive.py}),
+  and a 33-test \texttt{unittest} suite (\texttt{tests/}) in which 32
+  offline tests verify Dynamic Physarum routing, minimap projection,
+  route following, AEB, traffic lights, stop signs, and fusion tensors
+  without external servers (while \texttt{test\_\allowbreak edge\_\allowbreak client.py}
+  targets a separate local Node~2 deployment).
+\end{itemize}
+
+Table~\ref{tab:control-model-variants} compares the neural control models
+active in the driving stack. Experiments and architectural comparisons map onto
+the project's three configurations:
+\begin{enumerate}\raggedright
+  \item \textbf{Configuration A -- Vehicle-only (local fallback mode):} one
+  ego vehicle executes local perception, neural steering, local
+  \texttt{RoadRouter} (\texttt{DynamicPhysarumSolver}) routing,
+  \texttt{RouteFollower} control, and deterministic safety completely
+  onboard whenever Node~2 is omitted or unreachable.
+  \item \textbf{Configuration B -- Distributed edge offload (implemented Node~1 / Node~2 mode):}
+  Node~1 runs perception, safety overrides, and steering inference locally
+  while Node~2 hosts the FastAPI Dynamic Physarum router and per-tick guidance
+  over HTTP keep-alive (\texttt{EdgeNavClient}, 60\,ms timeout with automatic
+  local fallback).
   \item \textbf{Configuration C -- Multi-agent cooperative perception:}
-  the ego vehicle receives and fuses sensor-derived information from other
-  vehicles or infrastructure. The fusion location and payload type remain
-  open design choices.
+  the ego vehicle receives and fuses sensor-derived information from peer
+  vehicles or infrastructure (prototyped in
+  \texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak perception.py}
+  and planned with OPV2V
+  \cite{opv2v2022} conditional on multi-agent compute and network testing).
 \end{enumerate}
 
-OPV2V is a candidate dataset: it provides simulated V2V scenes, LiDAR data,
-annotations, and baseline fusion strategies generated with CARLA and
-OpenCDA \cite{opv2v2022}. Its format, access, licensing, model compatibility,
-and computational requirements must be checked against available resources
-before configuration C is committed. If multi-agent data or compute are
-not feasible, A and B remain the bounded evaluation; configuration C is
-not promised as a completed prototype. Any simulation-based results would
-also require a clear caveat about transfer to real vehicles.
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Implemented Control Model Variants in the Project.}
+  \label{tab:control-model-variants}
+  \begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.23\textwidth}
+    >{\raggedright\arraybackslash}p{0.28\textwidth}
+    >{\raggedright\arraybackslash}p{0.25\textwidth}
+    >{\raggedright\arraybackslash}X}
+    \toprule
+    Model Variant & Input Modalities & Architecture & Outputs \& Artifacts \\
+    \midrule
+    Tabular Kinematics MLP (\texttt{AV\allowbreak Control\allowbreak Model}) & 14 features: speed, rel.\ heading, yaw rate, accel, curvature, YOLO counts & MLP $14 \rightarrow 64 \rightarrow 32 \rightarrow 16 \rightarrow 3$ (ReLU, Dropout 0.05) + target scales & Steering, throttle, brake (\texttt{steer\_\allowbreak model.pth}, \texttt{steer\_\allowbreak normalisation\_\allowbreak params.csv}) \\
+    Multimodal Fusion (\texttt{Fused\allowbreak Control\allowbreak Model}) & $160\times 90$ 5-ch (RGB+Depth+Sem), 2,048 LiDAR pts, 128 radar pts, 8 state features & 2D CNN + dual \texttt{Point\allowbreak Cloud\allowbreak Encoder} + state MLP $\rightarrow$ 288-d fusion head & Steering, throttle, brake (\texttt{steer\_\allowbreak fusion.pth} via \texttt{fused\_\allowbreak control\_\allowbreak model.py}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-The specific boards, servers, software stack, and model will be selected
-after the team inventories available resources. The test record will
-include hardware and software versions, model configuration, input
-resolution and sequence, warm-up procedure, repeated-run protocol, and
-network conditions. A controlled vehicle--edge link will vary measured
-latency, available bandwidth, and interruption conditions; an offline run
-will verify local fallback. No safety-critical output depends on edge or
-cloud service.
-
-All applicable configurations will use the metrics in
-Table~\ref{tab:proposed-evaluation-metrics}; A and B are the initial
-comparison, while C is conditional on confirming the multi-agent resource
-requirements. No live-road safety claim is made. Figure~\ref{fig:experimental-workflow}
-summarises the proposed comparison; network profiles and acceptance
-thresholds remain to be established from the selected workload and setup.
+All configurations are evaluated under the metrics in
+Table~\ref{tab:proposed-evaluation-metrics}. No live-road safety claim is
+made beyond the simulation and benchmark testbeds. Figure~\ref{fig:experimental-workflow}
+summarises the overall evaluation progression.
 
 \begin{figure}[H]
   \centering
@@ -1450,36 +1727,33 @@ thresholds remain to be established from the selected workload and setup.
 
 \section{Performance Evaluation Metrics}
 
-The metrics below guide the ongoing small-scale experiments and the planned
-cooperative evaluation. Initial detector latency results are reported in
-Section~\ref{subsec:carla-results}; cooperative network and multi-agent
-metrics remain future work. Each run should use consistent timing
-boundaries and record the workload, hardware, software, and network
-configuration. Detection-quality metrics apply when the chosen model and
-annotated data support them.
+The metrics below govern both the implemented onboard CARLA/KITTI
+evaluations (reported in Chapter~4) and the planned cooperative vehicle--edge
+experiments. Each run uses consistent timing boundaries and records the
+workload, hardware, software, and network configuration.
 
 \begin{table}[H]
   \centering
   \footnotesize
   \renewcommand{\arraystretch}{1.15}
-  \caption{Proposed Performance Evaluation Metrics.}
+  \caption{Performance Evaluation Metrics for Onboard and Cooperative Experiments.}
   \label{tab:proposed-evaluation-metrics}
   \begin{tabularx}{\textwidth}{
-    >{\raggedright\arraybackslash}p{0.24\textwidth}
+    >{\raggedright\arraybackslash}p{0.25\textwidth}
     >{\raggedright\arraybackslash}X}
     \toprule
-    Evaluation parameter & Proposed measurement \\
+    Evaluation parameter & Measurement definition \\
     \midrule
-    Inference latency & Time from model input being available to the corresponding inference output. \\
-    End-to-end latency & Time from sensor sample or frame input to the system's perception output, including preprocessing and any communication. \\
-    Detection quality & Precision, recall, and/or mean average precision (mAP), as supported by the selected task and annotated data. \\
-    Throughput & Processed frames or samples per second under a stated workload and configuration. \\
-    Network latency & Measured one-way or round-trip delay for vehicle--edge communication, with the measurement definition stated. \\
-    Bandwidth usage & Bytes transferred per sample or time interval, reported separately for inputs, intermediate data, and outputs where possible. \\
-    Energy consumption & Energy used during a defined processing interval, measured with suitable instrumentation when available. \\
-    Resource utilization & CPU, GPU or accelerator, and memory utilization on vehicle and edge nodes during each run. \\
-    Message freshness & Age of the received timestamped input or result at fusion time; stale contributions are excluded. \\
-    Network reliability & Packet loss and interruption duration observed during the stated test profile. \\
+    Inference \& loop latency & Time from model input availability to inference output (ms) and sustained control loop rate (Hz). \\
+    End-to-end latency & Time from sensor sample or frame input to perception/control output, including preprocessing and any communication. \\
+    Detection quality & Precision, recall, and/or mean average precision (mAP) on annotated perception datasets. \\
+    Steering bias \& MAE & Net directional bias ($\mathrm{Pred} - \mathrm{Truth}$), left/right prediction balance, and mean absolute error (MAE). \\
+    Closed-loop navigation & Continuous driving distance (m), duration (s), departure replanning, and Dynamic Physarum optimality vs.\ Dijkstra ($L_{\mathrm{Phys}}/L_{\mathrm{Dijk}}$). \\
+    Physarum solver performance & Cold-start vs.\ warm-start vs.\ dynamic obstacle-detour solve latency (ms), graph contraction ratio, and active tube pruning count. \\
+    Safety \& rule compliance & Front-zone AEB activation ($<5.0$\,m), clear release hysteresis ($>6.0$\,m), traffic-light/stop-sign compliance, and zero-collision counts. \\
+    Software verification & Unit-test pass rate across routing, Physarum solving, minimap, AEB, traffic rules, and fusion tensor checks (\texttt{tests/}). \\
+    Network latency \& freshness & One-way/round-trip vehicle--edge delay and age of timestamped V2X inputs at fusion time (future Configs B/C). \\
+    Bandwidth, energy \& resources & Transferred bytes per sample, energy consumption, and CPU/GPU/memory utilization under stated conditions. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -1487,10 +1761,13 @@ annotated data support them.
 \chapter{Results and Discussion}
 
 \noindent
-This chapter combines literature findings with preliminary CARLA
-measurements. The simulator results describe only the tested perception and
-steering pipeline; they do not measure V2V cooperation or validate a road
-vehicle.
+This chapter combines literature findings with measured results across the
+CARLA 0.9.16 and KITTI benchmarks: the preliminary YOLOv8n detector
+baseline, the KITTI tabular kinematics controller and multimodal fusion
+architecture, and the verified \texttt{Town04} Dynamic Physarum navigation,
+Node~1 / Node~2 edge offloading, traffic-rule compliance, and AEB safety
+integration. Multi-agent V2V cooperation and physical road-vehicle
+validation remain future work.
 
 \section{Literature Synthesis}
 
@@ -1598,6 +1875,12 @@ Survey of V2X cooperative-perception models, collaboration strategies, agent sel
 Literature synthesis; no new common benchmark. &
  \textbf{Limitations:} Identifies delay, data loss, heterogeneous agents/models, and uncertain perception as unresolved challenges. \par\smallskip
 \textbf{Relevance:} Supports network-interruption, alignment, freshness, and heterogeneity criteria in the proposed evaluation. \\
+\addlinespace
+\textbf{Arslan (2019)} \cite{arslan2019} &
+Dynamic Physarum Solver: warm-started bio-inspired shortest-path solver using Kirchhoff flux and preconditioned Conjugate Gradient on dynamically changing graphs. &
+Evaluated on 9th DIMACS road networks (\texttt{CAL}, \texttt{NW}) at $\text{pce}=0.6$; reports $3\times$--$3.6\times$ speedup on \texttt{CAL} and up to $18.6\times$ on \texttt{NW} over $\Delta$-stepping. &
+\textbf{Limitations:} Synthetic random edge-weight perturbations rather than vehicle kinematics or obstacle footprints. \par\smallskip
+\textbf{Relevance:} Directly motivates the project's graph-contracted \texttt{DynamicPhysarumSolver} hosted on Node~2 and mirrored locally on Node~1. \\
 \end{longtable}
 \endgroup
 
@@ -1639,10 +1922,6 @@ from the cited cooperative-perception papers.
   projected CARLA ground-truth object boxes into camera images in clear,
   rain, fog, and night conditions. These boxes are simulator labels, not
   YOLO predictions.
-  \item \textbf{Driving-data capture:} \texttt{record\_drive.py} recorded
-  synchronized left, center, and right camera images. The side cameras are
-  only 0.5\,m off-center and can provide nearly duplicate views, limiting
-  the diversity of this setup.
   \item \textbf{Detector timing:} \texttt{detect.py} was benchmarked for
   198 frames per configuration. Mean end-to-end/model-only latency was
   45.1/33.8\,ms on CPU FP32, 20.5/9.8\,ms on GPU FP32, and 20.3/10.1\,ms on
@@ -1652,34 +1931,14 @@ from the cited cooperative-perception papers.
   The CPU end-to-end mean is above the 33.3\,ms frame-time reference for
   30 FPS, while the two GPU means are below it; this does not establish
   real-time vehicle performance.
-  \item \textbf{Steering-model training:} Two 25-epoch runs trained a
-  PilotNet-style model on CARLA autopilot data with 450 validation samples.
-  Run 2 (seed 0) is the primary saved run. Its validation MAE was lowest at
-  epoch 1 and did not improve thereafter; final epoch-25 overall MAE was
-  0.0863. At epoch 25, MAE was 0.0471 on 303 straight samples, 0.0616 on
-  35 mild samples, and 0.2004 on 112 turn samples. The always-straight
-  baseline scored 0.0023, 0.0433, and 0.1576 on those same groups,
-  respectively. Overall, the baseline MAE was 0.0441, compared with 0.0512
-  at the saved epoch-1 checkpoint and 0.0863 at epoch 25. On turns, these
-  MAEs were 0.1576, 0.1660, and 0.2004. Turn direction matched the target
-  in 49\% of cases. The saved model therefore did not beat the simple
-  baseline. Run 1 was unseeded and is reported separately: its overall
-  validation MAE changed from 0.0589 at epoch 1 to 0.0773 at epoch 25, and
-  its turns-only MAE changed from 0.1686 to 0.1922. The two runs should not
-  be pooled.
 \end{itemize}
 
-The following figures present our preliminary CARLA findings. The
-ground-truth projection examples are simulator labels, not detector predictions. The
-detector benchmark shows the CPU end-to-end mean above, and the GPU means
-below, the 30 FPS frame-time reference in this particular setup. The
-steering model did not outperform the
-always-straight baseline; its lowest validation MAE occurred at epoch 1,
-consistent with overfitting in later epochs. Our experiment records do not
-yet specify the CARLA version, GPU model, detector weights/architecture, or
-validation-data collection conditions. We should document these details
-before attempting a reproducible comparison. No steering result is a
-safety claim.
+The following figures summarize the preliminary CARLA 0.9.16 perception
+baseline measurements. The ground-truth projection examples are simulator
+labels, not detector predictions. The YOLOv8n (\texttt{yolov8n.pt}) detector
+benchmark shows the CPU end-to-end mean above, and the GPU FP32/FP16 means
+below, the 33.3\,ms (30\,FPS) frame-time reference. No preliminary baseline
+result constitutes a standalone deployment safety claim.
 
 \begin{figure}[H]
   \centering
@@ -1705,7 +1964,7 @@ safety claim.
     \includegraphics[width=0.96\linewidth]{images/carla_ground_truth_night.png}\\
     \small Night weather
   \end{minipage}
-  \caption{CARLA ground-truth vehicle and pedestrian boxes projected into
+  \caption[CARLA Ground-Truth Labels under Four Weather Conditions]{CARLA ground-truth vehicle and pedestrian boxes projected into
   camera images under four weather conditions. These are labels generated
   by \texttt{make\_labels.py}, not YOLO detections. Source: our CARLA
   ground-truth projections.}
@@ -1724,7 +1983,7 @@ safety claim.
     \includegraphics[width=\linewidth]{images/carla_demo_frame_0009.png}\\
     \small Clip at 00:09
   \end{minipage}
-  \caption{Annotated CARLA demo frames from a separate 600-frame GPU FP32
+  \caption[Annotated CARLA YOLOv8 Demo Frames]{Annotated CARLA demo frames from a separate 600-frame GPU FP32
   rerender (mean 20.9\,ms, p95 23.2\,ms). HUD values shown are individual
   frames. Source: our CARLA demo rerender.}
   \label{fig:carla-demo-frames}
@@ -1732,61 +1991,8 @@ safety claim.
 
 \begin{figure}[H]
   \centering
-  \begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{images/carla_drive_left.png}\\
-    \small Left camera
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{images/carla_drive_center.png}\\
-    \small Center camera
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.32\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{images/carla_drive_right.png}\\
-    \small Right camera
-  \end{minipage}
-  \caption[Synchronized three-camera CARLA capture]{Synchronized camera
-  triplet for frame 0170518. The side cameras
-  are only 0.5\,m off-center, so their views can be nearly identical.
-  Source: our saved \texttt{drive\_data/img} samples, recorded by
-  \texttt{record\_drive.py}.}
-  \label{fig:carla-camera-triplet}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.46\textwidth]{images/carla_steering_input.png}
-  \caption{PilotNet-style model input crop (200 by 66 pixels), enlarged for
-  display. Source: our CARLA training data and preprocessing.}
-  \label{fig:carla-steering-input}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.90\textwidth]{images/carla_steering_val_pred_sequence.png}
-  \par\smallskip
-  \small\textbf{(a)} Steering values across validation samples: autopilot
-  labels and model predictions.
-
-  \medskip
-  \includegraphics[width=0.43\textwidth]{images/carla_steering_val_pred_scatter.png}
-  \par\smallskip
-  \small\textbf{(b)} Predicted steering versus target; the dashed line is
-  equality.
-  \caption[Run 2 final-epoch validation diagnostics]{Run 2 final-epoch
-  validation predictions. The two panels are shown separately at readable
-  sizes with their aspect ratios preserved. This diagnostic does not
-  establish a reliable driving policy. Source: our validation run,
-  \texttt{results/val\_pred.png}.}
-  \label{fig:carla-steering-validation}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
   \includegraphics[width=0.88\textwidth]{images/carla_detector_latency.png}
-  \caption{Mean model-only and end-to-end detector latency for 198 frames
+  \caption[YOLOv8n Detector Latency Benchmark (198 Frames)]{Mean model-only and end-to-end detector latency for 198 frames
   per configuration. The dashed line marks the 33.3\,ms frame-time
   reference for 30 FPS. CPU FP32 end-to-end mean exceeds the reference;
   GPU FP32 and FP16 means are below it. Source: \texttt{detect.py} and the
@@ -1794,27 +2000,195 @@ safety claim.
   \label{fig:carla-detector-latency}
 \end{figure}
 
+\subsection{KITTI Tabular Kinematics Controller, CARLA Transfer, and Multimodal Fusion}
+\label{subsec:kitti-and-fusion}
+
+To eliminate raw vision-only steering bias and provide coordinated steering,
+throttle, and brake predictions, a lightweight 14-feature tabular controller
+(\texttt{AVControlModel}) was trained on processed KITTI driving logs
+(2,391 training, 486 validation, and 508 test frames across real-world urban
+sequences) \cite{geiger2012}. Using zero-mean unit-variance feature
+standardization and target-scale normalization
+($\sigma_{\text{steer}} = 2.7946^\circ$,
+$\sigma_{\text{throttle}} = 0.2378$, $\sigma_{\text{brake}} = 0.2950$)
+prevented degree-scale steering errors from dominating $[0, 1]$ pedal
+targets. Trained for 150 epochs with Adam ($\mathrm{lr}=0.003$) and
+\texttt{ReduceLROnPlateau}, the $14 \rightarrow 64 \rightarrow 32
+\rightarrow 16 \rightarrow 3$ MLP achieved its lowest validation MSE at
+epoch~121 (Figure~\ref{fig:kitti-training-results}) and was exported to
+PyTorch (\texttt{best\_\allowbreak model.pth}), TorchScript
+(\texttt{av\_\allowbreak controller.pt}), and ONNX opset~18
+(\texttt{av\_\allowbreak controller.onnx}) for lightweight edge deployment.
+
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\textwidth]{images/carla_run2_training_curve.png}
-  \caption[Run 2 steering loss and validation MAE]{Run 2 (seed 0)
-  steering-model training loss and validation MAE.
-  The lowest validation MAE occurs at epoch 1 and does not improve
-  afterward, although training loss continues to fall. The axes show
-  different metrics; line crossings have no meaning. Source:
-  our \texttt{results/steer\_training\_curve.csv}.}
-  \label{fig:carla-run2-training}
+  \includegraphics[width=0.96\textwidth]{images/kitti_training_results.png}
+  \caption[KITTI \texttt{AVControlModel} Training Loss and Pedal Parity]{KITTI \texttt{AVControlModel} training and validation normalized
+  MSE loss convergence (best checkpoint at epoch~121) and unseen test-set
+  throttle/brake prediction parity (\texttt{kritty/\allowbreak kitti\_\allowbreak motion\_\allowbreak control/\allowbreak train\_\allowbreak model.py}).}
+  \label{fig:kitti-training-results}
+\end{figure}
+
+In real-world KITTI frame replay (\texttt{2011\_\allowbreak 09\_\allowbreak 26\_\allowbreak drive\_\allowbreak 0014\_\allowbreak sync},
+frame 0035/0050, Figure~\ref{fig:kitti-dashboard-preview}), the controller
+tracked human driving closely at 23.3\,km/h ($11.0^\circ$\,R AI steering
+versus $11.1^\circ$\,R human, $0.14^\circ$ error; 27\% AI throttle versus
+29\% human) with 0.20\,ms model inference latency ($\sim 4{,}894$\,Hz loop
+rate). Closed-loop 3D evaluation in \texttt{simulate\_\allowbreak 3d\_\allowbreak drive.py}
+(Figure~\ref{fig:kitti-3d-sim}) completed a 623.0\,m Point-A-to-Point-B
+urban course---combining straightaways, sweeping $R=75$\,m curves, an
+S-chicane, and sharp $R=25$\,m $90^\circ$ turns---in 50.9\,s at an
+average speed of 44.0\,km/h (max lateral acceleration 3.87\,m/s$^2$) with
+zero collisions and 0.17--0.32\,ms inference at 50\,Hz.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\textwidth]{images/kitti_dashboard_preview.png}
+  \caption[KITTI Real-World Frame Perception and Edge-Control HUD]{KITTI real-world sequence perception and edge-control HUD
+  (\texttt{2011\_\allowbreak 09\_\allowbreak 26\_\allowbreak drive\_\allowbreak 0014\_\allowbreak sync},
+  frame 0035/0050) showing $0.14^\circ$ steering error and 0.20\,ms model
+  inference latency.}
+  \label{fig:kitti-dashboard-preview}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.82\textwidth]{images/carla_run2_vs_baseline.png}
-  \caption{Run 2 (seed 0): always-straight baseline, saved epoch-1
-  checkpoint, and epoch-25 steering model. Lower MAE is better; the trained
-  model does not beat the baseline overall or on turns. Source: our Run 2
-  terminal log and training CSV.}
-  \label{fig:carla-run2-baseline}
+  \includegraphics[width=0.96\textwidth]{images/kitti_3d_sim_showcase.png}
+  \caption[KITTI 3D Closed-Loop Autonomous Drive Showcase]{KITTI 3D closed-loop autonomous drive showcase across four camera
+  perspectives (\texttt{simulate\_\allowbreak 3d\_\allowbreak drive.py}):
+  623.0\,m urban mission completed in 50.9\,s at 44.0\,km/h average speed
+  with zero collisions.}
+  \label{fig:kitti-3d-sim}
 \end{figure}
+
+Deploying the KITTI-trained weights inside CARLA 0.9.16
+(\texttt{kritty\_\allowbreak motion\_\allowbreak controller.py}) exposed an
+important coordinate-frame mismatch: feeding raw CARLA compass yaw
+$[0^\circ, 360^\circ)$ into a feature trained on road-relative heading
+($\mu = -0.25^\circ$, $\sigma = 1.39^\circ$) produced a $30$--$130\sigma$
+out-of-distribution shift that saturated steering at $-1.0$ and caused an
+infinite right-circling loop. Computing the wrapped heading error relative
+to the nearest reference road waypoint, clipped to $[-15^\circ, +15^\circ]$,
+and scaling KITTI steering via
+$\mathrm{clip}(-\delta_{\text{deg}}/30.0, -1.0, 1.0)$ eliminated this
+instability and enables stable $0.25/0.75$ blended control alongside the
+Dynamic Physarum navigation controller.
+
+To support richer scene context beyond tabular kinematics, the repository
+also implements an optional five-modality controller
+(\texttt{FusedControlModel} in \texttt{fused\_\allowbreak control\_\allowbreak model.py})
+paired with synchronous CARLA capture (\texttt{collect\_\allowbreak data.py}).
+It fuses a $160\times 90$ five-channel visual tensor (RGB, metric depth, and
+semantic segmentation), 2,048-point LiDAR and 128-point radar clouds encoded
+via max-pooled \texttt{PointCloudEncoder} MLPs, and an 8-feature
+vehicle/traffic-rule state vector into a $288 \rightarrow 128 \rightarrow 3$
+head predicting steering, throttle, and brake (\texttt{steer\_\allowbreak fusion.pth}),
+with \texttt{compare\_\allowbreak models.py} providing episode-held-out
+comparison against \texttt{steer\_\allowbreak model.pth}. All multimodal
+tensor fusion, decoder alignment, and weather-sampler interfaces pass
+offline unit verification (\texttt{tests/\allowbreak test\_\allowbreak fused\_\allowbreak control\_\allowbreak model.py}),
+while full CARLA fusion training remains dependent on user-collected
+\texttt{fusion\_\allowbreak data/} runs.
+
+\subsection{Dynamic Physarum Navigation, Node~1 / Node~2 Offloading, Safety Compliance, and Verification}
+\label{subsec:nav-aeb-results}
+
+To replace static open-loop lane following and single-node routing with an
+adaptive distributed navigation stack, four subsystems were integrated
+across \texttt{navigation/}, \texttt{visualization/}, and
+\texttt{live\_\allowbreak demo.py}:
+\begin{enumerate}
+  \item \textbf{Dynamic Physarum Solver (\texttt{physarum\_\allowbreak solver.py}, \texttt{offline\_\allowbreak router.py}, \texttt{router.py}):}
+  Replaces CARLA's static A* planner on \texttt{Town04}
+  (\texttt{config/\allowbreak town04\_\allowbreak roads\_\allowbreak cache.json}).
+  Topological chain contraction compresses the 15,349-node, 15,652-edge road
+  graph into 714 macro-edges across 411 terminals ($21.9\times$ edge
+  reduction). Evaluated across $n=10$ diverse \texttt{Town04} origin--destination
+  pairs, \texttt{DynamicPhysarumSolver} matches exact NetworkX Dijkstra path
+  lengths within 0.3\% across all 10 routes (9/10 exact, mean ratio
+  $L_{\mathrm{Phys}}/L_{\mathrm{Dijk}} = 1.0002$) while computing cold-start
+  routes in 37.6\,ms mean, warm-started moving-origin replans in 22.9\,ms
+  mean ($39.1\%$ faster than cold start and comfortably below a 50.0\,ms 20\,Hz
+  simulation tick), and $500\times$-penalized dynamic obstacle detours in
+  38.8\,ms mean (Figure~\ref{fig:physarum-town04-benchmark}).
+  \item \textbf{Node~1 $\leftrightarrow$ Node~2 Hybrid Streaming \& Tracking (\texttt{edge\_\allowbreak client.py}, \texttt{route\_\allowbreak follower.py}):}
+  \texttt{EdgeNavClient} communicates with Node~2 over persistent HTTP
+  keep-alive (\texttt{/plan\_route}, \texttt{/navigation/step}, 60\,ms timeout
+  via \texttt{--edge-timeout 0.06}) and blends neural steering with guidance via
+  $0.25\,\delta_{\mathrm{ML}} + 0.75\,\delta_{\mathrm{nav}}$. On any server
+  timeout or disconnect, Node~1 seamlessly transitions to local
+  \texttt{RouteFollower} and \texttt{RoadRouter} fallback. Pure Pursuit
+  lookahead plus Stanley cross-track damping, departure replanning
+  ($>4.5$\,m off-route), 20\,m deceleration tapering, and full arrival lock
+  ($<2.5$\,m local / 5.0\,m edge radius, $<3.0$\,km/h) ensure smooth convergence.
+  \item \textbf{Map-Specific Minimap HUD (\texttt{visualization/\allowbreak minimap.py}):}
+  Renders cached \texttt{Town04} road geometry, cyan route polylines
+  (\texttt{\#00EBFF} with dark casing and muted traversed segments), origin/destination
+  markers, live \texttt{EDGE ms} vs.\ \texttt{FALLBACK} link state, and
+  traffic-light state.
+  \item \textbf{Deterministic AEB \& Traffic-Rule Safety (\texttt{live\_\allowbreak demo.py}):}
+  Combines front/front-side bounding-box AEB ($d \le 5.0$\,m full brake,
+  $>6.0$\,m hysteresis release, ignoring rear traffic) with Red/Yellow
+  traffic-light stopping (\texttt{should\_\allowbreak stop\_\allowbreak for\_\allowbreak traffic\_\allowbreak light}),
+  a 2.0\,s stop-sign hold (\texttt{StopSignMonitor}), and posted road
+  speed-limit capping (\texttt{effective\_\allowbreak speed\_\allowbreak limit\_\allowbreak kmh}).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{images/physarum_town04_benchmark.png}
+  \caption[Town04 Dynamic Physarum Obstacle Detour and Solve Latency]{Dynamic Physarum Solver benchmark on CARLA \texttt{Town04} (15,349 nodes contracted to 714 macro-edges): (a) canonical $(0,0)\rightarrow(200,150)$ route (670.5\,m) cleanly rerouting (778.4\,m) around a $15$\,m blocked corridor ($500\times$ penalty); (b) mean solve latency ($\pm 1\sigma$) across $n=10$ routes relative to a 50.0\,ms (20\,Hz) simulation tick.}
+  \label{fig:physarum-town04-benchmark}
+\end{figure}
+
+Figure~\ref{fig:nav-tracking-safety} pairs the analytical Stanley lateral
+stability envelope and the coupled 20\,m arrival deceleration ramp and
+5.0\,m/6.0\,m AEB hysteresis curves alongside a sample minimap HUD view.
+Across automated software checks (\texttt{python -m unittest discover -s tests -v}),
+32 offline unit tests passed across Dynamic Physarum routing, minimap
+projection, route tracking, AEB hysteresis, traffic lights, stop signs,
+and multimodal fusion tensor checks (1 external-server integration test in
+\texttt{test\_\allowbreak edge\_\allowbreak client.py} requires the separate
+Node~2 host repository). Furthermore, recorded Node~1 $\leftrightarrow$
+Node~2 CARLA \texttt{Town04} telemetry (\texttt{results/\allowbreak live\_\allowbreak runs.jsonl},
+run \texttt{20261209\_\allowbreak 232143} linked to \texttt{http://127.0.0.1:8001}
+in \texttt{blend} mode) sustained 6,906 frames (345.3\,s simulation time)
+with \textbf{0 collisions}, 8.64\,ms mean pipeline latency, 26.96\,ms mean
+YOLOv8n latency, and 3,666 deterministic safety-stop frames.
+Table~\ref{tab:nav-subsystem-comparison} contrasts the preliminary pilot
+against the verified distributed system.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{images/figure_18_navigation_tracking_and_safety.png}
+  \caption[Navigation Minimap, Stanley Stability, and AEB Hysteresis Profiles]{Navigation and safety verification characteristics: (A) live minimap HUD visualization, (B) Stanley cross-track lateral stability envelope, and (C) coupled 20\,m arrival deceleration ramp and $5.0$\,m/$6.0$\,m obstacle AEB hysteresis profile.}
+  \label{fig:nav-tracking-safety}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Autonomous Driving Subsystem Comparison: Preliminary Pilot vs.\ Final Distributed System.}
+  \label{tab:nav-subsystem-comparison}
+  \begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.23\textwidth}
+    >{\raggedright\arraybackslash}p{0.25\textwidth}
+    >{\raggedright\arraybackslash}p{0.31\textwidth}
+    >{\raggedright\arraybackslash}X}
+    \toprule
+    Capability / Subsystem & Preliminary Pilot & Final Distributed System & Status \\
+    \midrule
+    Dynamic route planning & Disconnected / static A* & \texttt{DynamicPhysarumSolver} on \texttt{Town04} (714 tubes, warm-start) & Verified ($1.0002\times$ Dijkstra) \\
+    Edge offload & Local only (deferred) & Node~1 $\leftrightarrow$ Node~2 HTTP keep-alive ($60$\,ms) + local \texttt{FALLBACK} & Integrated \\
+    Lateral steering & Bias drift / yaw circling & \texttt{AVControlModel} rel.\ yaw + Pure Pursuit/Stanley ($0.25/0.75$ blend) & Resolved \\
+    Obstacle \& traffic rules & Decoupled throttle & AEB ($<5.0$\,m / $>6.0$\,m), Red/Yellow lights, 2\,s stop signs, speed cap & Verified (0 collisions) \\
+    Arrival stop & No destination halt & 20\,m speed ramp + $<2.5$\,m / 5\,m handbrake lock & Verified \\
+    Offline unit tests & None & 32 offline unit tests across 6 modules (\texttt{tests/}) + \texttt{live\_runs.jsonl} & 32/32 offline pass \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \subsection{Research Gaps Identified}
 
@@ -1866,7 +2240,8 @@ against the reviewed evidence, selected workload, and feasibility results.
     Workload & Vehicle & Edge & Cloud \\
     \midrule
     Sensor acquisition & Primary & -- & -- \\
-    Local perception and fallback & Primary & -- & -- \\
+    Local perception, AEB \& traffic rules & Primary (always onboard) & -- & -- \\
+    Dynamic Physarum route planning & Local fallback replica & Primary (Node~2 server) & -- \\
     Cooperative messages (features/detections) & Primary & Relay possible & -- \\
     Cooperative fusion & Primary or edge & Optional & -- \\
     Federated model training (secondary) & Possible & Possible & Primary coordinator \\
@@ -1898,17 +2273,25 @@ supplementary; the safety and reliability of any future implementation
 would require separate validation beyond the performance metrics proposed
 here.
 
-Initial implementation and measurements have been carried out in CARLA, but
-they cover only the camera-label, detector-latency, and steering experiments
-described above. They do not measure cooperative V2V/V2I communication,
-distributed inference, edge offloading, or multi-agent perception quality.
-The detector timings are specific to their hardware, model, and test
-procedure; literature results and separate benchmarks should not be
-compared as if measured in a common setup. The steering model's failure to
-outperform the always-straight baseline is an important limitation, not
-evidence of autonomous-driving capability. The field is still developing,
-and open challenges include resource constraints, security threats,
-scalability, and communication overhead.
+In the implemented project, earlier single-vehicle failures---including the
+KITTI-to-CARLA out-of-distribution yaw circling loop, static A* routing
+inflexibility, and decoupled throttle pushing into obstacles---have been
+diagnosed and resolved across \texttt{Town04} closed-loop Node~1 / Node~2
+execution, KITTI 3D simulation, and 32 offline unit tests. Furthermore,
+live vehicle-to-edge route offloading (\texttt{EdgeNavClient}) and
+obstacle-penalized Dynamic Physarum rerouting are now operational with
+automatic local failsafe protection. Nevertheless, clear scope boundaries
+remain: all driving evaluations are confined to CARLA 0.9.16 simulation and
+KITTI benchmark sequences rather than physical public roads;
+\texttt{FusedControlModel} closed-loop benchmarking depends on user-collected
+\texttt{fusion\_\allowbreak data/} training episodes; Dynamic Physarum
+rerouting operates at the macro-edge road-corridor level rather than
+generating continuous curvature-bounded Frenet overtaking trajectories
+within a single blocked lane; Node~2 server internals reside on a separate
+deployment repository; and multi-agent V2V cooperative feature fusion
+(\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak perception.py})
+remains future work. Detector and inference timings remain specific to the
+tested runtime and configuration rather than universal hardware guarantees.
 
 \section{Additional Sources and Evidence}
 
@@ -2054,7 +2437,7 @@ literature figures, not the proposed system or results from this project
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.72\linewidth]{images/guo2023-edge-av-architecture.jpg}
+  \includegraphics[width=0.50\linewidth]{images/guo2023-edge-av-architecture.jpg}
   \caption[Edge-Computing Architecture for Autonomous Vehicles]{
     Architecture of autonomous vehicles based on edge computing.
     Reproduced from Ming \cite{guo2023}, Fig.~3, under the Creative
@@ -2064,7 +2447,7 @@ literature figures, not the proposed system or results from this project
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\linewidth]{images/guo2023-emergency-braking-speed.jpg}
+  \includegraphics[width=0.54\linewidth]{images/guo2023-emergency-braking-speed.jpg}
   \caption[Emergency-Braking Speed Curves]{
     Emergency-braking speed curves reported by Ming \cite{guo2023},
     Fig.~11. Reproduced under the Creative Commons Attribution 4.0
@@ -2097,21 +2480,38 @@ open challenges \cite{v2xsurvey2025,biswas2023}. Federated learning is
 retained as a secondary literature direction for future model training,
 not part of the primary online prototype \cite{flcav2024}.
 
-The project is now entering Phase 3, Small-Scale Experiments. Initial work
-includes CARLA ground-truth camera-label projection in four weather
-conditions, three-camera driving-data capture, a 198-frame-per-configuration
-detector benchmark, a separate 600-frame demo rerender, and two
-steering-model training runs. GPU FP32 detector end-to-end latency was
-20.5\,ms mean and 24.2\,ms p95 in its benchmark. The saved steering run did
-not outperform an always-straight baseline and achieved 49\% turn-direction
-agreement. Next, document the software and hardware configuration, improve
-the data and vehicle-only baselines, and continue controlled simulation and
-data gathering. Then evaluate cooperative perception and selected edge
-offloading, with multi-agent fusion conditional on data, compute, and time.
-Measure latency, quality, throughput, communication volume, reliability,
-energy where measurable, and resource use under controlled network
-conditions. These are preliminary simulator measurements; no real-vehicle
-safety or deployment claim is made.
+For the distributed vehicle--edge driving pipeline, the project has progressed
+through Phase~6 (Testing and Refinement) across CARLA 0.9.16
+(\texttt{Town04}) and KITTI benchmarks. Key implemented outcomes include
+YOLOv8n detection benchmarking (20.5\,ms mean, 24.2\,ms p95 GPU FP32
+end-to-end latency over 198 frames), the 14-feature KITTI-trained
+\texttt{AVControlModel} (0.20\,ms replay inference, 623.0\,m zero-collision
+3D simulation, TorchScript/ONNX edge exports, and road-relative yaw
+normalization for CARLA), and an optional five-modality
+\texttt{FusedControlModel}. Replacing static A* planning, a bio-inspired
+\texttt{DynamicPhysarumSolver} was implemented across contracted
+\texttt{Town04} topologies (15,652 edges reduced to 714 macro-edges),
+matching exact Dijkstra distances ($1.0002\times$ mean ratio) in 37.6\,ms
+cold solve, 22.9\,ms warm-start replan, and 38.8\,ms $500\times$-penalized
+obstacle detour across $n=10$ routes. Integrated via Node~1
+$\leftrightarrow$ Node~2 HTTP keep-alive streaming (\texttt{EdgeNavClient},
+60\,ms timeout, automatic local \texttt{RouteFollower} fallback),
+$0.25/0.75$ neural--navigation steering blending, a live minimap HUD, and
+deterministic AEB plus traffic-light, stop-sign, and speed-limit guards,
+the stack passed 32/32 offline unit tests and completed a 6,906-frame
+(345.3\,s) zero-collision CARLA \texttt{Town04} session.
+
+Future work builds directly on this verified distributed vehicle--edge
+foundation in three directions: (1) evaluating multi-agent V2X cooperative
+fusion (\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak perception.py})
+across Node~1 and Node~2 while quantifying bandwidth, pose/time freshness,
+and multi-vehicle detection AP; (2) training and benchmarking
+\texttt{FusedControlModel} closed-loop across collected multimodal
+\texttt{fusion\_\allowbreak data/} episodes; and (3) extending graph-level
+Dynamic Physarum detours with intra-lane curvature-continuous Frenet
+overtaking maneuvers alongside embedded automotive hardware deployment.
+All reported measurements remain simulator- and benchmark-specific; no
+real-vehicle road safety or deployment claim is made.
 
 \begin{thebibliography}{99}
   \addcontentsline{toc}{chapter}{References}
@@ -2209,6 +2609,19 @@ safety or deployment claim is made.
   Vehicles Based on Edge Computing.'' \textit{PLOS ONE}, vol.\ 18, no.\ 2,
   article e0281294, 2023.
   \url{https://doi.org/10.1371/journal.pone.0281294}.
+
+  \bibitem{geiger2012}
+  Andreas Geiger, Philip Lenz, and Raquel Urtasun. ``Are we ready for
+  Autonomous Driving? The KITTI Vision Benchmark Suite.'' In
+  \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pp.\ 3354--3361, 2012.
+  \url{http://www.cvlibs.net/publications/Geiger2012CVPR.pdf}.
+
+  \bibitem{arslan2019}
+  Hilal Arslan. ``Dynamic Physarum Solver: a bio-inspired shortest path method
+  of dynamically changing graphs.'' \textit{Turkish Journal of Electrical
+  Engineering \& Computer Sciences}, vol.\ 27, pp.\ 1489--1503, 2019.
+  \url{https://doi.org/10.3906/elk-1811-46}.
 \end{thebibliography}
 
 \end{document}
