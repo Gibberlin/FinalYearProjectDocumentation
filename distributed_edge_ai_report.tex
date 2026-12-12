@@ -78,9 +78,9 @@
   \end{enumerate}%
 }
 
-\newcommand{\frontmatterchapter}[1]{%
-  \chapter*{#1}%
-  \addcontentsline{toc}{chapter}{#1}%
+\newcommand{\frontmatterchapter}[2][]{%
+  \chapter*{#2}%
+  \addcontentsline{toc}{chapter}{\if\relax\detokenize{#1}\relax#2\else#1\fi}%
 }
 
 \renewcommand{\bibname}{References}
@@ -289,7 +289,7 @@ elsewhere for any degree or diploma.
 \end{minipage}
 
 \clearpage
-\frontmatterchapter{Acknowledgement}
+\frontmatterchapter[Acknowledgement]{ACKNOWLEDGEMENT}
 
 \noindent
 We would like to extend our sincere thanks to all those who helped us
@@ -326,7 +326,7 @@ Date: \rule{4cm}{0.4pt}\\[0.2cm]
 Place: \rule{4cm}{0.4pt}
 
 \clearpage
-\frontmatterchapter{Abstract}
+\frontmatterchapter[Abstract]{ABSTRACT}
 
 Autonomous vehicles rely on timely onboard AI to interpret camera, LiDAR,
 and radar data, yet an individual vehicle's sensors can be limited by range
@@ -575,7 +575,7 @@ fusion next (Figure~\ref{fig:six-phase-research-plan}).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.84\linewidth]{images/six-phase-research-plan.png}
+  \includegraphics[width=0.98\linewidth]{images/six-phase-research-plan.png}
   \caption{Six-Phase Research and Development Plan.}
   \label{fig:six-phase-research-plan}
 \end{figure}
@@ -1164,6 +1164,92 @@ These warm-starting and continuous flow-redistribution properties directly
 motivate the edge-hosted \texttt{DynamicPhysarumSolver} implemented in this
 project for CARLA \texttt{Town04} navigation.
 
+\section{Comparison of Graph Search, Physarum Solver, and Slime Mould Optimization}
+
+When positioning bio-inspired navigation within modern autonomous-vehicle
+software stacks, it is important to distinguish deterministic graph search
+(such as \texttt{A*} combined with Contraction Hierarchies used in navigation
+services like Google Maps), the Kirchhoff fluid-tube \textbf{Dynamic Physarum
+Solver}, and stochastic population-based \textbf{Slime Mould Algorithm (SMA)}
+metaheuristics. Table~\ref{tab:graph-vs-sma} summarizes the core trade-offs
+between deterministic graph planners and stochastic SMA optimizers.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Comparative Analysis of Deterministic Graph Search (\texttt{A*} + Contraction Hierarchies) vs.\ Slime Mould Algorithm (SMA).}
+  \label{tab:graph-vs-sma}
+  \begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.19\textwidth}
+    >{\raggedright\arraybackslash}p{0.385\textwidth}
+    >{\raggedright\arraybackslash}X}
+    \toprule
+    Feature & \texttt{A*} + Contraction Hierarchies (e.g., Google Maps) & Slime Mould Algorithm (SMA) \\
+    \midrule
+    Algorithm Type & Deterministic graph search (exact shortest-path computation) & Metaheuristic / swarm intelligence (iterative trial-and-error search) \\
+    Execution Speed & Milliseconds across millions of pre-indexed roads & Seconds to minutes (requires hundreds of population iterations) \\
+    Path Consistency & Deterministic; always returns the identical optimal path for fixed edge weights & Stochastic; varies slightly across runs due to randomized exploration \\
+    Map Preprocessing & Heavy (precomputes highway shortcuts and road graph structure in advance) & None (explores unmapped environments directly from sensor observations) \\
+    Fault Tolerance & Outputs a single optimal path; must recalculate upon road blockages & Naturally retains backup candidate paths via positive/negative feedback \\
+    Best Use Case & Consumer GPS, structured paved roads, and turn-by-turn driving directions & Autonomous drones/robots, unstructured terrain, and multi-objective logistics \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Architectural Distinction and Position of Dynamic Physarum}
+
+Graph-based engines view the environment strictly as structured intersections
+(nodes) and weighted road links (edges), relying on precomputed highway
+shortcuts to answer turn-by-turn street queries in milliseconds with exact
+repeatability. Conversely, a stochastic SMA optimizer treats navigation as an
+open search landscape where virtual agents explore continuous space and
+gradually converge through oscillatory positive and negative feedback waves.
+Wait times of several seconds and non-deterministic route variance make pure
+metaheuristic SMA unsuitable for consumer turn-by-turn road GPS, whereas
+pre-mapped \texttt{A*} cannot operate where maps do not exist or multiple
+conflicting mission objectives must be balanced simultaneously.
+
+The fluid-tube \textbf{Dynamic Physarum Solver} implemented in this project sits
+architecturally in the middle ground between both paradigms: like
+\texttt{A*}, it executes over a structured, legally connected road graph
+(\texttt{Town04}) so traffic rules and lane topology are always respected;
+like swarm methods, it maintains iterative fluid-tube conductivity memory ($D$)
+rather than discarding prior search state, preserving backup corridors and
+enabling warm-started dynamic rerouting ($22.9$--$38.8$\,ms) when obstacles
+alter edge costs.
+
+\subsection{Relevance to Unstructured Navigation, Edge Compute, and Hybrid Stacking}
+
+Evaluating stochastic SMA principles alongside graph-based Physarum routing
+highlights four capabilities relevant to autonomous edge systems:
+\begin{enumerate}\raggedright
+  \item \textbf{Operation Without Pre-Mapped Roads:} Unlike \texttt{A*} or
+  Contraction Hierarchies, continuous-space bio-inspired exploration requires
+  no prior road network, using live depth, LiDAR, or ultrasonic occupancy
+  readings to carve drivable corridors across unstructured or off-road terrain.
+  \item \textbf{Multi-Objective Path Optimization:} Through a composite fitness
+  function, bio-inspired planners can jointly balance waypoint distance,
+  obstacle clearance buffers, steering curvature smoothness, terrain
+  roughness, and battery/energy consumption rather than minimizing length alone.
+  \item \textbf{Dynamic Obstacle Avoidance and Trap Escape:} Positive/negative
+  feedback oscillation enables continuous adaptation to shifting hazards and
+  prevents greedy trapping inside U-shaped obstacles or local dead ends.
+  \item \textbf{Lightweight Footprint for Edge Hardware:} Operating via
+  compact vector updates instead of heavy neural weights makes bio-inspired
+  planners well suited to dual-board or constrained edge processors alongside
+  perception inference.
+\end{enumerate}
+
+In practical autonomous-vehicle stacks, these trade-offs motivate a
+\textbf{hybrid two-layer architecture}: a \textbf{Global Layer} running graph-based
+routing (such as \texttt{A*} or our Node~2 \texttt{DynamicPhysarumSolver})
+over structured road networks to generate topologically legal waypoints, paired
+with a \textbf{Local Trajectory Layer} (such as lightweight continuous-space SMA
+or Frenet spline optimization on Node~1) to smooth vehicle kinematics and
+maneuver around unstructured obstacles between waypoints.
+
 \chapter{Methodology}
 
 The project has progressed from initial CARLA data gathering and latency
@@ -1362,15 +1448,23 @@ onboard (Node~1):
   (\texttt{kritty\_\allowbreak motion\_\allowbreak controller.py})\textbf{:} A
   14-feature multilayer perceptron (\texttt{AVControlModel}: $14 \rightarrow
   64 \rightarrow 32 \rightarrow 16 \rightarrow 3$ with ReLU and Dropout
-  0.05) predicting steering, throttle, and brake from speed, forward speed,
-  relative road yaw error, yaw rate, longitudinal/lateral acceleration, road
-  curvature, and YOLOv8n object counts, exported to PyTorch, TorchScript,
-  and ONNX.
+  0.05; 3,504 multiply-accumulate operations per forward pass, scaling as
+  $\mathcal{O}(\sum_\ell d_\ell d_{\ell+1})$) predicting steering, throttle,
+  and brake from speed, forward speed, relative road yaw error, yaw rate,
+  longitudinal/lateral acceleration, road curvature, and YOLOv8n object
+  counts, exported to PyTorch, TorchScript, and ONNX.
   \item \textbf{Optional Multimodal Fusion}
-  (\texttt{fused\_\allowbreak control\_\allowbreak model.py})\textbf{:}
-  Encodes a 5-channel $160\times 90$ visual tensor (RGB + metric depth +
-  semantic class), a 2,048-point LiDAR cloud, a 128-point radar cloud, and an
-  8-feature vehicle/traffic-rule state vector from synchronous CARLA episodes.
+  (\texttt{fused\_\allowbreak control\_\allowbreak model.py},
+  \texttt{fused\_\allowbreak carla\_\allowbreak sensors.py})\textbf{:}
+  Synchronizes a $160\times 90$ 5-channel visual tensor (RGB + depth +
+  semantic), a 2,048-point LiDAR cloud (32 channels, 56,000\,pts/s, 50\,m
+  range at $z=2.2$\,m), a 128-point radar cloud ($35^\circ \times 20^\circ$
+  FOV, 80\,m range), and an 8-feature vehicle/traffic-rule vector using
+  strict frame-number queues without silent interpolation. Each point-cloud
+  encoder requires 6,272\,MACs/point and the full network consumes
+  $\approx 28.55$\,M\,MACs per sample with $\mathcal{O}(B[\sum_\ell H_\ell W_\ell C_\ell + N_L + N_R])$
+  activation memory; when predicted brake exceeds $0.15$, throttle is
+  forced to zero.
   \item \textbf{Dynamic Physarum Solver \& Node~1 / Node~2 Offloading}
   (\texttt{physarum\_\allowbreak solver.py},
   \texttt{offline\_\allowbreak router.py},
@@ -1573,15 +1667,26 @@ static \texttt{GlobalRoutePlanner}, route computation is powered by
   positive directional flux, conductivity, potential drop, and inverse length
   reconstructs the 2\,m waypoint polyline and infers maneuver labels
   (\texttt{LANEFOLLOW}, \texttt{LEFT}, \texttt{RIGHT}, \texttt{ARRIVED}).
-  \item \textbf{Hybrid Edge Streaming and Safety Arbitration:} Node~1 queries
+  \item \textbf{Hybrid Edge Streaming, Control Laws, and Asymptotic Cost:} Node~1 queries
   Node~2 over HTTP keep-alive (\texttt{/plan\_route},
   \texttt{/navigation/step}) via \texttt{EdgeNavClient} with a 60\,ms timeout
   (\texttt{--edge-timeout 0.06}). Whenever Node~2 lags or disconnects, Node~1
-  falls back automatically to its synchronized local \texttt{RouteFollower}
-  and \texttt{RoadRouter}, blends neural steering ($0.25$) with navigation
-  steering ($0.75$), and enforces front/front-side AEB ($<5.0$\,m stop,
-  $>6.0$\,m release), Red/Yellow traffic-light halts, 2.0\,s stop-sign holds,
-  and posted speed-limit caps onboard before actuation.
+  falls back automatically to its synchronized local \texttt{RouteFollower},
+  which computes speed-adaptive lookahead $L_t = \mathrm{clip}(0.35\,v_t,\, 3.5,\, 8.5)$\,m,
+  Stanley/heading steering
+  $\delta_t^* = \mathrm{clip}(e_{\psi,t}/30^\circ - 0.07\,e_{\perp,t},\, -1,\, 1)$,
+  and smoothed actuation
+  $\delta_t = \mathrm{clip}(0.70\,\delta_{t-1} + 0.30\,\delta_t^*,\, -1,\, 1)$
+  in $\mathcal{O}(25 + q)$ typical ($\mathcal{O}(R)$ worst-case) time over
+  $R$ waypoints, before blending $0.25\,\delta_{\mathrm{ML}} + 0.75\,\delta_{\mathrm{nav}}$.
+  Complexity-wise, chain contraction requires $\mathcal{O}(|V|+|E|)$,
+  obstacle penalty matching is $\mathcal{O}(O_b|E|)$ before bounding-box
+  pruning, and $T$ Kirchhoff iterations over $n=|V'|$ reduced terminals and
+  $m=|E'|$ macro-edges incur $\mathcal{O}(Tn^3 + Tm)$ dense worst-case time
+  (or sparse factorization cost $F(n,m)$ for $n_{\mathrm{red}} > 48$).
+  Onboard, front-zone AEB ($d \le 5.0$\,m stop, $>6.0$\,m hysteresis release),
+  Red/Yellow traffic-light halts, 2.0\,s stop-sign holds (\texttt{StopSignMonitor}),
+  and posted speed-limit caps always retain final braking authority.
 \end{itemize}
 
 \begin{figure}[H]
@@ -1637,7 +1742,12 @@ documented below:
   \texttt{steer\_\allowbreak normalisation\_\allowbreak params.csv}; and (2)
   synchronous multimodal CARLA episodes (\texttt{fused\_\allowbreak carla\_\allowbreak sensors.py},
   \texttt{fused\_\allowbreak control\_\allowbreak model.py}, \texttt{steer\_\allowbreak fusion.pth})
-  recording RGB, depth, semantic, LiDAR, radar, and vehicle state.
+  recording RGB, depth, semantic, LiDAR, radar, and vehicle state, with
+  \texttt{episode\_\allowbreak split\_\allowbreak indices} enforcing
+  episode-level validation holdout to prevent frame-leakage across adjacent
+  samples. (The \texttt{CARLA\_Driving\_Module} runtime checkout supplies
+  model, loader, and pretrained checkpoint modules rather than raw sensor
+  training loops.)
   \item \textbf{Evaluation and Verification Harness:} Live distributed CARLA
   runner (\texttt{live\_\allowbreak demo.py} with \texttt{--edge-nav-url},
   \texttt{--edge-steer-mode blend|nav\_only|model\_only}, and
@@ -1747,12 +1857,12 @@ workload, hardware, software, and network configuration.
     Inference \& loop latency & Time from model input availability to inference output (ms) and sustained control loop rate (Hz). \\
     End-to-end latency & Time from sensor sample or frame input to perception/control output, including preprocessing and any communication. \\
     Detection quality & Precision, recall, and/or mean average precision (mAP) on annotated perception datasets. \\
-    Steering bias \& MAE & Net directional bias ($\mathrm{Pred} - \mathrm{Truth}$), left/right prediction balance, and mean absolute error (MAE). \\
+    Control \& pedal accuracy & Normalized MSE, human steering error ($^\circ$), and throttle/brake parity on held-out sequences. \\
     Closed-loop navigation & Continuous driving distance (m), duration (s), departure replanning, and Dynamic Physarum optimality vs.\ Dijkstra ($L_{\mathrm{Phys}}/L_{\mathrm{Dijk}}$). \\
     Physarum solver performance & Cold-start vs.\ warm-start vs.\ dynamic obstacle-detour solve latency (ms), graph contraction ratio, and active tube pruning count. \\
     Safety \& rule compliance & Front-zone AEB activation ($<5.0$\,m), clear release hysteresis ($>6.0$\,m), traffic-light/stop-sign compliance, and zero-collision counts. \\
     Software verification & Unit-test pass rate across routing, Physarum solving, minimap, AEB, traffic rules, and fusion tensor checks (\texttt{tests/}). \\
-    Network latency \& freshness & One-way/round-trip vehicle--edge delay and age of timestamped V2X inputs at fusion time (future Configs B/C). \\
+    Network latency \& freshness & Node~1 $\leftrightarrow$ Node~2 HTTP keep-alive RTT (60\,ms budget) and age of timestamped V2X inputs at fusion time. \\
     Bandwidth, energy \& resources & Transferred bytes per sample, energy consumption, and CPU/GPU/memory utilization under stated conditions. \\
     \bottomrule
   \end{tabularx}
@@ -2016,7 +2126,8 @@ targets. Trained for 150 epochs with Adam ($\mathrm{lr}=0.003$) and
 \texttt{ReduceLROnPlateau}, the $14 \rightarrow 64 \rightarrow 32
 \rightarrow 16 \rightarrow 3$ MLP achieved its lowest validation MSE at
 epoch~121 (Figure~\ref{fig:kitti-training-results}) and was exported to
-PyTorch (\texttt{best\_\allowbreak model.pth}), TorchScript
+PyTorch (\texttt{best\_\allowbreak model.pth}, deployed in Node~1 as
+\texttt{steer\_\allowbreak model.pth}), TorchScript
 (\texttt{av\_\allowbreak controller.pt}), and ONNX opset~18
 (\texttt{av\_\allowbreak controller.onnx}) for lightweight edge deployment.
 
@@ -2160,8 +2271,8 @@ against the verified distributed system.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/figure_18_navigation_tracking_and_safety.png}
-  \caption[Navigation Minimap, Stanley Stability, and AEB Hysteresis Profiles]{Navigation and safety verification characteristics: (A) live minimap HUD visualization, (B) Stanley cross-track lateral stability envelope, and (C) coupled 20\,m arrival deceleration ramp and $5.0$\,m/$6.0$\,m obstacle AEB hysteresis profile.}
+  \includegraphics[width=0.98\textwidth]{images/figure_18_town04_tracking_and_safety.png}
+  \caption[Town04 Navigation Minimap, Stanley Stability, and AEB Hysteresis]{Navigation and safety verification on CARLA \texttt{Town04}: (a) live minimap HUD along a Dynamic Physarum route, (b) Stanley cross-track lateral stability envelope, and (c) coupled 20\,m arrival deceleration ramp and $5.0$\,m/$6.0$\,m obstacle AEB hysteresis.}
   \label{fig:nav-tracking-safety}
 \end{figure}
 
@@ -2272,6 +2383,55 @@ retains a local processing path and treats remote contributions as
 supplementary; the safety and reliability of any future implementation
 would require separate validation beyond the performance metrics proposed
 here.
+
+\paragraph*{Stopping-Distance Physics vs.\ Reactive AEB Failsafe.}
+While the onboard front-zone AEB enforces deterministic braking at
+$d \le 5.0$\,m with release hysteresis at $d > 6.0$\,m, this threshold is a
+fixed geometric clearance rule rather than a dynamic speed-adaptive
+braking guarantee. Under a simplified constant-deceleration model,
+$d_{\mathrm{total}} = v\tau + \frac{v^2}{2a}$ (where $\tau$ is
+sensing-to-actuation delay and $a$ is braking deceleration), assuming
+illustrative parameters $a = 4\,\text{m/s}^2$ and $\tau = 0.1$\,s yields
+$2.59$\,m at $15\,\text{km/h}$, $6.72$\,m at $25\,\text{km/h}$, and
+$25.50$\,m at $50\,\text{km/h}$ (Table~\ref{tab:stopping-distance}). At
+the default $25\,\text{km/h}$ cruise target, a fixed $5.0$\,m trigger
+therefore operates as a reactive emergency layer rather than a certified
+collision-avoidance envelope, supported separately by the 20\,m
+destination deceleration ramp and 12\,m / 2.0\,s stop-sign hold.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.12}
+  \caption{Illustrative Total Stopping Distance ($a=4\,\text{m/s}^2$, $\tau=0.1$\,s) vs.\ $5.0$\,m AEB Trigger.}
+  \label{tab:stopping-distance}
+  \begin{tabular}{@{}ccc@{}}
+    \toprule
+    Vehicle Speed ($v$) & Idealized Stopping Distance ($d_{\mathrm{total}}$) & Relation to $5.0$\,m AEB Threshold \\
+    \midrule
+    $15\,\text{km/h}$ & $2.59\,\text{m}$ & Inside $5.0$\,m trigger envelope \\
+    $25\,\text{km/h}$ & $6.72\,\text{m}$ & Exceeds $5.0$\,m (reactive failsafe only) \\
+    $50\,\text{km/h}$ & $25.50\,\text{m}$ & Requires upstream speed tapering \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph*{Favorable vs.\ Adverse Operating Regimes and Structural Limits.}
+Favorable system execution occurs when the \texttt{Town04} cache and
+reduced macro-edge graph are initialized, origin and destination lie in the
+same connected component, obstacles are sparse, warm-started conductivities
+converge early, Node~2 responds within the 60\,ms budget, and sensor queues
+stay synchronized. Conversely, adverse operating conditions arise on cold
+starts or changing obstacle fields, in dense intersection subgraphs where
+degree-2 contraction is limited and sparse factorization fill-in approaches
+$\mathcal{O}(n^3)$, on sensor-rig timeouts without frame interpolation, on
+$\mathcal{O}(A)$ front-zone checks with many candidate actors, or during Node~2
+outages when no prior cached route is loaded. Structurally, predictable
+per-frame neural arithmetic ($3{,}504$\,MACs for \texttt{AVControlModel};
+$28.55$\,M\,MACs for \texttt{FusedControlModel}) and reactive AEB checks do
+not constitute formal safety or hard real-time proofs; end-to-end driving
+guarantees still depend on repeatable CARLA scenarios, bounded hardware load,
+and network health.
 
 In the implemented project, earlier single-vehicle failures---including the
 KITTI-to-CARLA out-of-distribution yaw circling loop, static A* routing
@@ -2507,10 +2667,12 @@ fusion (\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak p
 across Node~1 and Node~2 while quantifying bandwidth, pose/time freshness,
 and multi-vehicle detection AP; (2) training and benchmarking
 \texttt{FusedControlModel} closed-loop across collected multimodal
-\texttt{fusion\_\allowbreak data/} episodes; and (3) extending graph-level
-Dynamic Physarum detours with intra-lane curvature-continuous Frenet
-overtaking maneuvers alongside embedded automotive hardware deployment.
-All reported measurements remain simulator- and benchmark-specific; no
+\texttt{fusion\_\allowbreak data/} episodes; and (3) implementing a hybrid two-layer navigation stack that pairs
+global graph-level Dynamic Physarum routing on Node~2 with continuous-space
+local trajectory planning (e.g., lightweight SMA or curvature-continuous
+Frenet overtaking) on Node~1 for unstructured and intra-lane maneuvers,
+alongside validation on embedded automotive edge hardware. All reported
+measurements remain simulator- and benchmark-specific; no
 real-vehicle road safety or deployment claim is made.
 
 \begin{thebibliography}{99}
