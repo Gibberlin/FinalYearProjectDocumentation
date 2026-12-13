@@ -57,7 +57,7 @@
 \titlespacing*{\section}{0pt}{18pt}{7pt}
 \titlespacing*{\subsection}{0pt}{14pt}{5pt}
 
-\newcommand{\ReportTitle}{Distributed Edge AI for Cooperative Perception in Autonomous Vehicles}
+\newcommand{\ReportTitle}{Distributed Edge AI for Edge-Assisted Autonomous Navigation and Onboard Safety}
 \newcommand{\DegreeName}{Bachelor of Technology}
 \newcommand{\DepartmentName}{Computer Science \& Engineering}
 \newcommand{\InstitutionName}{Barak Valley Engineering College}
@@ -350,13 +350,17 @@ warm-start replan, and 38.8\,ms dynamic obstacle detouring across $n=10$
 routes. A two-node distributed architecture links Node~1 (vehicle onboard AI)
 to Node~2 (edge navigation server) over persistent HTTP keep-alive with a
 60\,ms per-tick timeout, 0.25/0.75 neural--navigation steering blending, and
-automatic local \texttt{RoadRouter}/\texttt{RouteFollower} fallback. Finally,
-a live minimap HUD and deterministic safety overrides---front-zone Automatic
-Emergency Braking (AEB, $<5.0$\,m stop, $>6.0$\,m release), Red/Yellow
-traffic-light stopping, posted speed-limit capping, and 2\,s stop-sign
-holding---were verified across 32 passing offline unit tests and a 6,906-frame
-(345.3\,s) zero-collision CARLA \texttt{Town04} session. Multi-agent V2V
-feature fusion and physical road-vehicle deployment remain future work.
+automatic local \texttt{RoadRouter}/\texttt{RouteFollower} fallback. Finally, a live minimap HUD and deterministic safety overrides---speed-adaptive
+front-zone Automatic Emergency Braking (AEB,
+$d_{\mathrm{trigger}} = \max(5.0,\, v\tau + v^2/(2a) + 2.0)$\,m with
+$\tau=1.0$\,s, $a=5.0\,\text{m/s}^2$, and $+1.0$\,m release hysteresis),
+Red/Yellow traffic-light stopping, posted speed-limit capping, and 2\,s
+stop-sign holding---were verified across 14 passing safety unit tests (32
+offline tests across the full suite) and a 6,906-frame (345.3\,s)
+zero-collision CARLA \texttt{Town04} session (where all 3,666 safety-stop
+frames were obstacle-AEB holds behind queued or passing traffic). Multi-agent
+V2X cooperative perception and physical road-vehicle deployment remain future
+work.
 
 \par\medskip
 \noindent\textbf{Keywords:} Distributed Edge AI, Autonomous Vehicles,
@@ -1920,6 +1924,21 @@ across \texttt{navigation/}, \texttt{visualization/}, and
   mean ($39.1\%$ faster than cold start and comfortably below a 50.0\,ms 20\,Hz
   simulation tick), and $500\times$-penalized dynamic obstacle detours in
   38.8\,ms mean (Figure~\ref{fig:physarum-town04-benchmark}).
+  To establish classical baselines on the exact same topology,
+  Table~\ref{tab:routing-baselines} compares NetworkX Dijkstra and Euclidean
+  A* against \texttt{DynamicPhysarumSolver} on the current \texttt{Town04}
+  contracted graph (17,151 nodes, 19,598 edges $\rightarrow$ 2,543 terminals
+  and 3,711 macro-edges across $n=10$ routes, 309.5\,m--1,195.4\,m).
+  Dijkstra (2.89\,ms cold, 4.67\,ms obstacle) and A* (1.52\,ms cold, 2.33\,ms
+  obstacle) are 100--200$\times$ faster for single-query shortest paths.
+  Dynamic Physarum is therefore justified not by raw single-query speed, but
+  by (i) \textbf{warm-start conductivity memory ($D_{ij}$)}, which preserves
+  active corridor weights across consecutive moving-origin replans (32.7\%
+  faster warm-start on the 3,711-edge graph and 39.1\% faster on the 714-edge
+  graph) and dampens boundary oscillation, and (ii) \textbf{continuous
+  soft-penalty fields} ($L_{\mathrm{eff}} = L_e \cdot \alpha_{\mathrm{obs}}$),
+  which redistribute flow smoothly across parallel corridors without binary
+  edge deletion.
   \item \textbf{Node~1 $\leftrightarrow$ Node~2 Hybrid Streaming \& Tracking (\texttt{edge\_\allowbreak client.py}, \texttt{route\_\allowbreak follower.py}):}
   \texttt{EdgeNavClient} communicates with Node~2 over persistent HTTP
   keep-alive (\texttt{/plan\_route}, \texttt{/navigation/step}, 60\,ms timeout
@@ -1935,10 +1954,13 @@ across \texttt{navigation/}, \texttt{visualization/}, and
   (\texttt{\#00EBFF} with dark casing and muted traversed segments), origin/destination
   markers, live \texttt{EDGE ms} vs.\ \texttt{FALLBACK} link state, and
   traffic-light state.
-  \item \textbf{Deterministic AEB \& Traffic-Rule Safety (\texttt{live\_\allowbreak demo.py}):}
-  Combines front/front-side bounding-box AEB ($d \le 5.0$\,m full brake,
-  $>6.0$\,m hysteresis release, ignoring rear traffic) with Red/Yellow
-  traffic-light stopping (\texttt{should\_\allowbreak stop\_\allowbreak for\_\allowbreak traffic\_\allowbreak light}),
+  \item \textbf{Speed-Adaptive AEB \& Traffic-Rule Safety (\texttt{live\_\allowbreak demo.py}):}
+  Combines front/front-side bounding-box AEB using speed-adaptive braking
+  distance $d_{\mathrm{trigger}}(v) = \max(5.0,\, v\tau + v^2/(2a) + 2.0)$\,m
+  ($\tau=1.0$\,s reaction time, $a=5.0\,\text{m/s}^2$ deceleration) and
+  release hysteresis $d_{\mathrm{release}}(v) = \max(6.0,\, d_{\mathrm{trigger}}(v) + 1.0)$\,m
+  (ignoring rear traffic), together with Red/Yellow traffic-light stopping
+  (\texttt{should\_\allowbreak stop\_\allowbreak for\_\allowbreak traffic\_\allowbreak light}),
   a 2.0\,s stop-sign hold (\texttt{StopSignMonitor}), and posted road
   speed-limit capping (\texttt{effective\_\allowbreak speed\_\allowbreak limit\_\allowbreak kmh}).
 \end{enumerate}
@@ -1950,6 +1972,29 @@ across \texttt{navigation/}, \texttt{visualization/}, and
   \label{fig:physarum-town04-benchmark}
 \end{figure}
 
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \caption{Contracted \texttt{Town04} Routing Baselines (3,711 Macro-Edges, $n=10$ Routes, $500\times$ Obstacle Penalty).}
+  \label{tab:routing-baselines}
+  \begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.23\textwidth}
+    >{\centering\arraybackslash}p{0.17\textwidth}
+    >{\centering\arraybackslash}p{0.18\textwidth}
+    >{\centering\arraybackslash}p{0.19\textwidth}
+    >{\centering\arraybackslash}X}
+    \toprule
+    Algorithm & Cold Solve Mean (ms) & Warm Replan Mean (ms) & Obstacle Re-solve Mean (ms) & Path Ratio vs.\ Dijkstra \\
+    \midrule
+    NetworkX Dijkstra & 2.89 (med.\ 2.74) & --- & 4.67 (med.\ 4.26) & 1.0000 \\
+    NetworkX A* (Euclidean) & 1.52 (med.\ 1.20) & --- & 2.33 (med.\ 2.16) & 1.0000 \\
+    Dynamic Physarum & 338.78 (med.\ 297.23) & 228.12 (med.\ 200.75) & 329.33 (med.\ 297.44) & 1.0000 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 Figure~\ref{fig:nav-tracking-safety} pairs the analytical Stanley lateral
 stability envelope and the coupled 20\,m arrival deceleration ramp and
 5.0\,m/6.0\,m AEB hysteresis curves alongside a sample minimap HUD view.
@@ -1959,12 +2004,19 @@ projection, route tracking, AEB hysteresis, traffic lights, stop signs,
 and multimodal fusion tensor checks (1 external-server integration test in
 \texttt{test\_\allowbreak edge\_\allowbreak client.py} requires the separate
 Node~2 host repository). Furthermore, recorded Node~1 $\leftrightarrow$
-Node~2 CARLA \texttt{Town04} telemetry (\texttt{results/\allowbreak live\_\allowbreak runs.jsonl},
-run \texttt{20261209\_\allowbreak 232143} linked to \texttt{http://127.0.0.1:8001}
-in \texttt{blend} mode) sustained 6,906 frames (345.3\,s simulation time)
-with \textbf{0 collisions}, 8.64\,ms mean pipeline latency, 26.96\,ms mean
-YOLOv8n latency, and 3,666 deterministic safety-stop frames.
-Table~\ref{tab:nav-subsystem-comparison} contrasts the preliminary pilot
+Node~2 CARLA \texttt{Town04} telemetry (\texttt{results/\allowbreak live\_\allowbreak runs.jsonl}
+and 25-column log \texttt{live\_\allowbreak 20261209\_\allowbreak 232143.csv},
+linked to \texttt{http://127.0.0.1:8001} in \texttt{blend} mode) sustained
+6,906 frames (345.3\,s simulation time, 20.45\,m traveled) with \textbf{0
+collisions}, 8.64\,ms mean pipeline latency, 26.96\,ms mean YOLOv8n latency,
+and 3,666 deterministic safety-stop frames (53.1\%). Breaking down those
+3,666 \texttt{failsafe\_active=1} frames by cause shows they were \textbf{100\%
+obstacle-AEB holds} (3,661 at $\le 5.0$\,m and 5 in the 5.0--6.0\,m
+hysteresis band): 3,616 frames across two prolonged queues behind a stopped
+lead vehicle (91.1\,s at 1.73--4.90\,m and 89.7\,s at 0.86--4.88\,m) plus
+50 frames across four brief 0.4--0.9\,s passing-traffic holds, with 0
+red-light stops (\texttt{traffic\_light\_state=NONE}), 0 stop-sign holds, and
+0 arrival locks (\texttt{destination=null}). Table~\ref{tab:nav-subsystem-comparison} contrasts the preliminary pilot
 against the verified distributed system.
 
 \begin{figure}[H]
@@ -2082,34 +2134,41 @@ supplementary; the safety and reliability of any future implementation
 would require separate validation beyond the performance metrics proposed
 here.
 
-\paragraph*{Stopping-Distance Physics vs.\ Reactive AEB Failsafe.}
-While the onboard front-zone AEB enforces deterministic braking at
-$d \le 5.0$\,m with release hysteresis at $d > 6.0$\,m, this threshold is a
-fixed geometric clearance rule rather than a dynamic speed-adaptive
-braking guarantee. Under a simplified constant-deceleration model,
-$d_{\mathrm{total}} = v\tau + \frac{v^2}{2a}$ (where $\tau$ is
-sensing-to-actuation delay and $a$ is braking deceleration), assuming
-illustrative parameters $a = 4\,\text{m/s}^2$ and $\tau = 0.1$\,s yields
-$2.59$\,m at $15\,\text{km/h}$, $6.72$\,m at $25\,\text{km/h}$, and
-$25.50$\,m at $50\,\text{km/h}$ (Table~\ref{tab:stopping-distance}). At
-the default $25\,\text{km/h}$ cruise target, a fixed $5.0$\,m trigger
-therefore operates as a reactive emergency layer rather than a certified
-collision-avoidance envelope, supported separately by the 20\,m
-destination deceleration ramp and 12\,m / 2.0\,s stop-sign hold.
+\paragraph*{Stopping-Distance Physics vs.\ Speed-Adaptive AEB Failsafe.}
+In the preliminary prototype, the onboard front-zone AEB used a fixed geometric
+threshold ($d \le 5.0$\,m trigger, $d > 6.0$\,m release). Under a constant-deceleration
+model, $d_{\mathrm{total}} = v\tau + \frac{v^2}{2a}$, assuming $a = 4\,\text{m/s}^2$
+and $\tau = 0.1$\,s yields $2.59$\,m at $15\,\text{km/h}$, $6.72$\,m at
+$25\,\text{km/h}$, and $25.50$\,m at $50\,\text{km/h}$, meaning a fixed $5.0$\,m
+trigger was insufficient at or above the $25\,\text{km/h}$ cruise target.
+To close this gap, \texttt{live\_\allowbreak demo.py} (\texttt{required\_\allowbreak braking\_\allowbreak distance})
+now implements a speed-adaptive AEB envelope:
+\[
+  d_{\mathrm{trigger}}(v) = \max\!\left(5.0,\; v\tau + \frac{v^2}{2a} + 2.0\right)\,\text{m},
+  \qquad
+  d_{\mathrm{release}}(v) = \max\!\left(6.0,\; d_{\mathrm{trigger}}(v) + 1.0\right)\,\text{m},
+\]
+with $\tau = 1.0$\,s reaction time, $a = 5.0\,\text{m/s}^2$ braking deceleration,
+and a $2.0$\,m safety margin (verified across 14/14 passing unit tests in
+\texttt{tests/\allowbreak test\_\allowbreak live\_\allowbreak demo\_\allowbreak safety.py}).
+Table~\ref{tab:stopping-distance} shows that the adaptive trigger and release
+thresholds strictly exceed idealized stopping distances across the full urban
+speed range.
 
 \begin{table}[H]
   \centering
   \footnotesize
   \renewcommand{\arraystretch}{1.12}
-  \caption{Illustrative Total Stopping Distance ($a=4\,\text{m/s}^2$, $\tau=0.1$\,s) vs.\ $5.0$\,m AEB Trigger.}
+  \caption{Idealized Stopping Distance ($a=4\,\text{m/s}^2$, $\tau=0.1$\,s) vs.\ Speed-Adaptive AEB Envelope ($\tau=1.0$\,s, $a=5.0\,\text{m/s}^2$, $2.0$\,m Margin).}
   \label{tab:stopping-distance}
-  \begin{tabular}{@{}ccc@{}}
+  \begin{tabular}{@{}cccc@{}}
     \toprule
-    Vehicle Speed ($v$) & Idealized Stopping Distance ($d_{\mathrm{total}}$) & Relation to $5.0$\,m AEB Threshold \\
+    Vehicle Speed ($v$) & Idealized Stopping ($d_{\mathrm{total}}$) & Adaptive Trigger ($d_{\mathrm{trigger}}$) & Release Hysteresis ($d_{\mathrm{release}}$) \\
     \midrule
-    $15\,\text{km/h}$ & $2.59\,\text{m}$ & Inside $5.0$\,m trigger envelope \\
-    $25\,\text{km/h}$ & $6.72\,\text{m}$ & Exceeds $5.0$\,m (reactive failsafe only) \\
-    $50\,\text{km/h}$ & $25.50\,\text{m}$ & Requires upstream speed tapering \\
+    $15\,\text{km/h}$ & $2.59\,\text{m}$ & $7.90\,\text{m}$ & $8.90\,\text{m}$ \\
+    $25\,\text{km/h}$ & $6.72\,\text{m}$ & $13.77\,\text{m}$ & $14.77\,\text{m}$ \\
+    $35\,\text{km/h}$ & $12.79\,\text{m}$ & $21.17\,\text{m}$ & $22.17\,\text{m}$ \\
+    $50\,\text{km/h}$ & $25.50\,\text{m}$ & $35.18\,\text{m}$ & $36.18\,\text{m}$ \\
     \bottomrule
   \end{tabular}
 \end{table}

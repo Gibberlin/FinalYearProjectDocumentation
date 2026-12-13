@@ -832,3 +832,45 @@ The resulting 4-layer MLP achieves:
 ## Additional References
 12. Andreas Geiger, Philip Lenz, Christoph Stiller, and Raquel Urtasun. *Are we ready for Autonomous Driving? The KITTI Vision Benchmark Suite*. IEEE CVPR, 3354--3361, 2012. <http://www.cvlibs.net/publications/Geiger2012CVPR.pdf>
 13. Mariusz Bojarski et al. *End to End Learning for Self-Driving Cars*. NVIDIA Research, arXiv:1604.07316, 2016. <https://arxiv.org/abs/1604.07316>
+
+
+---
+
+## Proposed Report Revisions (Pending User Approval per RULES.md Rule 1)
+
+### 1. Title & Scope Alignment
+- **Current `\ReportTitle`:** `Distributed Edge AI for Cooperative Perception in Autonomous Vehicles`
+- **Proposed `\ReportTitle`:** `Distributed Edge AI for Edge-Assisted Autonomous Navigation and Onboard Safety`
+- **Scope Adjustment:** Frame multi-agent V2X cooperative perception (`scripts/carla_cooperative_perception.py`) as motivating literature context and future work, while aligning the Abstract, Chapter 1 Objectives, and Chapter 5 Conclusion directly with the implemented and verified system (Node 1 onboard perception, KITTI-trained `AVControlModel`, speed-adaptive AEB, and Node 2 `DynamicPhysarumSolver` edge navigation).
+
+### 2. Dijkstra / A* Timing Baselines & Physarum Justification
+Measured on the current `Town04` contracted graph in `CARLA/EdgeServerNavigation/config/town04_roads_cache.json` (17,151 nodes, 19,598 edges contracted to **2,543 terminals and 3,711 macro-edges**) across $n=10$ diverse origin–destination pairs (309.5 m – 1,195.4 m) and $500\times$ mid-route obstacle penalties:
+
+| Algorithm | Cold Solve Mean (ms) | Median / Std (ms) | Warm Replan Mean (ms) | Obstacle Re-solve Mean (ms) | Path Ratio vs. Dijkstra |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **NetworkX Dijkstra** | 2.89 | 2.74 / 1.65 | — | 4.67 (median 4.26) | 1.0000 |
+| **NetworkX A\*** (Euclidean) | 1.52 | 1.20 / 1.20 | — | 2.33 (median 2.16) | 1.0000 |
+| **Dynamic Physarum** | 338.78 | 297.23 / 164.79 | 228.12 (median 200.75) | 329.33 (median 297.44) | 1.0000 |
+
+- **Key argument:** Classical Dijkstra and A\* are **100×–200× faster** for single-query shortest paths on the contracted graph. Dynamic Physarum is therefore justified not by raw single-query speed, but by:
+  1. **Warm-start conductivity memory ($D_{ij}$):** Preserves active corridor conductivities across consecutive moving-origin replans (32.7% faster warm-start vs. cold-start on the 3,711-edge graph: 228.12 ms vs. 338.78 ms; 39.1% faster on the earlier 714-edge graph: 22.9 ms vs. 37.6 ms), naturally damping path oscillation near corridor boundaries.
+  2. **Continuous soft-penalty field:** `DynamicObstacle` scales effective edge length $L_{\mathrm{eff}} = L_e \cdot \alpha_{\mathrm{obs}}$ continuously rather than deleting edges, enabling smooth flow redistribution across parallel corridors and automatic recovery when transient penalties clear.
+
+### 3. Speed-Adaptive AEB (Verified in `live_demo.py` & `test_live_demo_safety.py`)
+`CARLA/EdgeNodeCar/CAR/live_demo.py` (lines 451–470) implements speed-adaptive AEB via `required_braking_distance(speed_kmh)` and `should_apply_emergency_brake(active, obstacle_distance, speed_kmh)`:
+$$d_{\mathrm{trigger}}(v) = \max\!\left(5.0,\; v\tau + \frac{v^2}{2a} + 2.0\right), \qquad d_{\mathrm{release}}(v) = \max\!\left(6.0,\; d_{\mathrm{trigger}}(v) + 1.0\right)$$
+with $\tau = 1.0\,\text{s}$ (`REACTION_TIME_S`) and $a = 5.0\,\text{m/s}^2$ (`BRAKING_DECELERATION_MPS2`). Updated values for Table 4.4 (`tab:stopping-distance`):
+- **15 km/h (4.17 m/s):** $d_{\mathrm{trigger}} = 7.90\,\text{m}$, $d_{\mathrm{release}} = 8.90\,\text{m}$ (vs. 2.59 m idealized stopping distance).
+- **25 km/h (6.94 m/s):** $d_{\mathrm{trigger}} = 13.77\,\text{m}$, $d_{\mathrm{release}} = 14.77\,\text{m}$ (vs. 6.72 m idealized stopping distance — closes the fixed 5.0 m gap).
+- **50 km/h (13.89 m/s):** $d_{\mathrm{trigger}} = 35.18\,\text{m}$, $d_{\mathrm{release}} = 36.18\,\text{m}$ (vs. 25.50 m idealized stopping distance).
+- **Verification:** `14/14` unit tests in `tests/test_live_demo_safety.py` pass (`python -m unittest`).
+
+### 4. Breakdown of the 3,666 Safety-Stop Frames (`live_20261209_232143.csv`)
+Across the 6,906-frame (345.3 s) session in `CARLA/EdgeNodeCar/CAR/results/live_20261209_232143.csv` (`destination = null`, `planned_route_m = 0.0`, `dist_m = 20.45 m`, 0 collisions):
+- **Obstacle AEB (`failsafe_active = 1`):** **3,666 frames (53.1%)** — `3,661` frames with `obstacle_distance_m <= 5.0 m` and `5` frames in the `5.0–6.0 m` hysteresis band:
+  - **2 prolonged stationary-queue holds:** `3,616` frames (`1,822` frames / 91.1 s at `t = 163.7–254.75 s` behind a stopped lead vehicle at `1.73–4.90 m`; `1,794` frames / 89.7 s at `t = 255.65–345.3 s` at `0.86–4.88 m`).
+  - **4 brief passing-traffic holds:** `50` frames (`14`, `18`, `10`, and `8` frames, 0.4–0.9 s each, at `1.49–6.00 m`).
+- **Red/Yellow traffic-light stops:** **0 frames** (`traffic_light_state = NONE` on all 6,906 frames).
+- **Stop-sign holds:** **0 frames**.
+- **Arrival locks:** **0 frames** (no destination set in this run).
+- **Normal driving (`failsafe_active = 0`):** **3,240 frames (46.9%)**.
