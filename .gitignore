@@ -1,4 +1,4 @@
-﻿# LaTeX build artifacts
+# LaTeX build artifacts
 *.aux
 *.fdb_latexmk
 *.fls
@@ -14,3 +14,6 @@
 *.snm
 *.vrb
 .latex-build/
+
+# Presentation folder
+

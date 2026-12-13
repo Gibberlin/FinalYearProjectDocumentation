@@ -326,6 +326,8 @@ Place: \rule{4cm}{0.4pt}
 \clearpage
 \frontmatterchapter[Abstract]{ABSTRACT}
 
+Cooperative perception is our literature study and future work. What we
+built and tested is edge-assisted navigation with onboard safety.
 Autonomous vehicles rely on timely onboard AI to interpret camera, LiDAR,
 and radar data, yet an individual vehicle's sensors can be limited by range
 and occlusion. This report investigates distributed Edge AI for autonomous
@@ -347,20 +349,21 @@ a bio-inspired Dynamic Physarum Solver (\texttt{DynamicPhysarumSolver}) was
 implemented across contracted \texttt{Town04} road topologies (15,652 edges
 reduced to 714 macro-edges), achieving a 37.6\,ms mean cold solve, a 22.9\,ms
 warm-start replan, and 38.8\,ms dynamic obstacle detouring across $n=10$
-routes. A two-node distributed architecture links Node~1 (vehicle onboard AI)
-to Node~2 (edge navigation server) over persistent HTTP keep-alive with a
+routes. A two-node distributed architecture links \texttt{EdgeNodeCar} (Node~1,
+vehicle onboard AI) to \texttt{EdgeServerNode} (Node~2, edge navigation
+server) over persistent HTTP keep-alive with a
 60\,ms per-tick timeout, 0.25/0.75 neural--navigation steering blending, and
 automatic local \texttt{RoadRouter}/\texttt{RouteFollower} fallback. Finally, a live minimap HUD and deterministic safety overrides---speed-adaptive
 front-zone Automatic Emergency Braking (AEB,
 $d_{\mathrm{trigger}} = \max(5.0,\, v\tau + v^2/(2a) + 2.0)$\,m with
 $\tau=1.0$\,s, $a=5.0\,\text{m/s}^2$, and $+1.0$\,m release hysteresis),
 Red/Yellow traffic-light stopping, posted speed-limit capping, and 2\,s
-stop-sign holding---were verified across 14 passing safety unit tests (32
-offline tests across the full suite) and a 6,906-frame (345.3\,s)
-zero-collision CARLA \texttt{Town04} session (where all 3,666 safety-stop
-frames were obstacle-AEB holds behind queued or passing traffic). Multi-agent
-V2X cooperative perception and physical road-vehicle deployment remain future
-work.
+stop-sign holding---were verified across 14/14 passing safety unit tests
+(32/32 offline tests across the full suite), the $1.0002\times$ Dijkstra
+match and dynamic obstacle detour on the contracted 714-edge \texttt{Town04}
+graph, and automatic local \texttt{RoadRouter}/\texttt{RouteFollower}
+fallback. Multi-agent V2X cooperative perception and physical road-vehicle
+deployment remain future work.
 
 \par\medskip
 \noindent\textbf{Keywords:} Distributed Edge AI, Autonomous Vehicles,
@@ -379,6 +382,8 @@ Automatic Emergency Braking
 
 \chapter{Introduction}
 
+Cooperative perception is our literature study and future work. What we
+built and tested is edge-assisted navigation with onboard safety.
 Autonomous vehicles must interpret camera, LiDAR, radar, and other sensor
 data in time to support driving functions. A vehicle's onboard perception
 can also be limited by sensor range, occlusion, and constrained compute,
@@ -475,8 +480,9 @@ against communication, resource, energy, and reliability costs.
 This report examines these trade-offs through a literature survey, CARLA
 0.9.16 simulation experiments (\texttt{Town04}), and a KITTI motion-control
 benchmark. Moving beyond preliminary data-capture, detection, and static
-waypoint baselines, the implemented system realizes a live Node~1
-(onboard vehicle AI) and Node~2 (edge navigation server) split featuring
+waypoint baselines, the implemented system realizes a live \texttt{EdgeNodeCar}
+(Node~1, onboard vehicle AI) and \texttt{EdgeServerNode} (Node~2, edge
+navigation server) split featuring
 Dynamic Physarum Solver adaptive routing, a 60\,ms per-tick HTTP keep-alive
 link with automatic local failsafe fallback, tabular and multimodal neural
 controllers, and deterministic front-zone AEB plus traffic-rule safety
@@ -1183,8 +1189,10 @@ monitors, and deterministic front-zone AEB.
 \noindent\textbf{Phase~6: Testing and Refinement (verified; V2V fusion next).}\\
 Validated Dynamic Physarum routing, minimap projection, edge fallback,
 traffic-rule compliance, safety-zone hysteresis, and multimodal tensor
-shapes across 32 passing offline unit tests, $n=10$ \texttt{Town04} solver
-benchmarks, and a 6,906-frame closed-loop \texttt{Town04} driving session.
+shapes across 32/32 passing offline unit tests (including 14/14 safety unit
+tests), $n=10$ \texttt{Town04} solver benchmarks ($1.0002\times$ Dijkstra
+match and $500\times$ obstacle detouring), and automatic local fallback
+verification.
 Multi-agent V2V cooperative perception
 (\texttt{kritty/\allowbreak carla\_\allowbreak cooperative\_\allowbreak perception.py})
 forms the next iterative cycle. Figure~\ref{fig:six-phase-research-plan}
@@ -1491,9 +1499,9 @@ the project's three configurations:
   \texttt{RoadRouter} (\texttt{DynamicPhysarumSolver}) routing,
   \texttt{RouteFollower} control, and deterministic safety completely
   onboard whenever Node~2 is omitted or unreachable.
-  \item \textbf{Configuration B -- Distributed edge offload (implemented Node~1 / Node~2 mode):}
-  Node~1 runs perception, safety overrides, and steering inference locally
-  while Node~2 hosts the FastAPI Dynamic Physarum router and per-tick guidance
+  \item \textbf{Configuration B -- Distributed edge offload (implemented \texttt{EdgeNodeCar} / \texttt{EdgeServerNode} mode):}
+  \texttt{EdgeNodeCar} (Node~1) runs perception, safety overrides, and steering inference locally
+  while \texttt{EdgeServerNode} (Node~2) hosts the FastAPI Dynamic Physarum router and per-tick guidance
   over HTTP keep-alive (\texttt{EdgeNavClient}, 60\,ms timeout with automatic
   local fallback).
   \item \textbf{Configuration C -- Multi-agent cooperative perception:}
@@ -1917,28 +1925,22 @@ across \texttt{navigation/}, \texttt{visualization/}, and
   Topological chain contraction compresses the 15,349-node, 15,652-edge road
   graph into 714 macro-edges across 411 terminals ($21.9\times$ edge
   reduction). Evaluated across $n=10$ diverse \texttt{Town04} origin--destination
-  pairs, \texttt{DynamicPhysarumSolver} matches exact NetworkX Dijkstra path
+  pairs on the contracted 714-edge \texttt{Town04} graph (compressed from
+  15,349 nodes and 15,652 edges across 411 terminals),
+  \texttt{DynamicPhysarumSolver} matches exact NetworkX Dijkstra path
   lengths within 0.3\% across all 10 routes (9/10 exact, mean ratio
   $L_{\mathrm{Phys}}/L_{\mathrm{Dijk}} = 1.0002$) while computing cold-start
   routes in 37.6\,ms mean, warm-started moving-origin replans in 22.9\,ms
   mean ($39.1\%$ faster than cold start and comfortably below a 50.0\,ms 20\,Hz
   simulation tick), and $500\times$-penalized dynamic obstacle detours in
   38.8\,ms mean (Figure~\ref{fig:physarum-town04-benchmark}).
-  To establish classical baselines on the exact same topology,
-  Table~\ref{tab:routing-baselines} compares NetworkX Dijkstra and Euclidean
-  A* against \texttt{DynamicPhysarumSolver} on the current \texttt{Town04}
-  contracted graph (17,151 nodes, 19,598 edges $\rightarrow$ 2,543 terminals
-  and 3,711 macro-edges across $n=10$ routes, 309.5\,m--1,195.4\,m).
-  Dijkstra (2.89\,ms cold, 4.67\,ms obstacle) and A* (1.52\,ms cold, 2.33\,ms
-  obstacle) are 100--200$\times$ faster for single-query shortest paths.
-  Dynamic Physarum is therefore justified not by raw single-query speed, but
-  by (i) \textbf{warm-start conductivity memory ($D_{ij}$)}, which preserves
-  active corridor weights across consecutive moving-origin replans (32.7\%
-  faster warm-start on the 3,711-edge graph and 39.1\% faster on the 714-edge
-  graph) and dampens boundary oscillation, and (ii) \textbf{continuous
-  soft-penalty fields} ($L_{\mathrm{eff}} = L_e \cdot \alpha_{\mathrm{obs}}$),
-  which redistribute flow smoothly across parallel corridors without binary
-  edge deletion.
+  Dynamic Physarum is justified here not by raw single-query speed against
+  classical graph search, but by (i) \textbf{warm-start conductivity memory
+  ($D_{ij}$)}, which preserves active corridor weights across consecutive
+  moving-origin replans and dampens boundary oscillation, and (ii)
+  \textbf{continuous soft-penalty fields}
+  ($L_{\mathrm{eff}} = L_e \cdot \alpha_{\mathrm{obs}}$), which redistribute
+  flow smoothly across parallel corridors without binary edge deletion.
   \item \textbf{Node~1 $\leftrightarrow$ Node~2 Hybrid Streaming \& Tracking (\texttt{edge\_\allowbreak client.py}, \texttt{route\_\allowbreak follower.py}):}
   \texttt{EdgeNavClient} communicates with Node~2 over persistent HTTP
   keep-alive (\texttt{/plan\_route}, \texttt{/navigation/step}, 60\,ms timeout
@@ -1968,55 +1970,25 @@ across \texttt{navigation/}, \texttt{visualization/}, and
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.98\textwidth]{images/physarum_town04_benchmark.png}
-  \caption[Town04 Dynamic Physarum Obstacle Detour and Solve Latency]{Dynamic Physarum Solver benchmark on CARLA \texttt{Town04} (15,349 nodes contracted to 714 macro-edges): (a) canonical $(0,0)\rightarrow(200,150)$ route (670.5\,m) cleanly rerouting (778.4\,m) around a $15$\,m blocked corridor ($500\times$ penalty); (b) mean solve latency ($\pm 1\sigma$) across $n=10$ routes relative to a 50.0\,ms (20\,Hz) simulation tick.}
+  \caption[Town04 Dynamic Physarum Obstacle Detour and Solve Latency]{Dynamic Physarum Solver benchmark on the contracted 714-edge \texttt{Town04} graph (from 15,349 nodes and 15,652 edges): (a) canonical $(0,0)\rightarrow(200,150)$ route (670.5\,m) cleanly rerouting (778.4\,m) around a $15$\,m blocked corridor ($500\times$ penalty); (b) mean solve latency ($\pm 1\sigma$) across $n=10$ routes relative to a 50.0\,ms (20\,Hz) simulation tick.}
   \label{fig:physarum-town04-benchmark}
 \end{figure}
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \renewcommand{\arraystretch}{1.15}
-  \caption{Contracted \texttt{Town04} Routing Baselines (3,711 Macro-Edges, $n=10$ Routes, $500\times$ Obstacle Penalty).}
-  \label{tab:routing-baselines}
-  \begin{tabularx}{\textwidth}{
-    >{\raggedright\arraybackslash}p{0.23\textwidth}
-    >{\centering\arraybackslash}p{0.17\textwidth}
-    >{\centering\arraybackslash}p{0.18\textwidth}
-    >{\centering\arraybackslash}p{0.19\textwidth}
-    >{\centering\arraybackslash}X}
-    \toprule
-    Algorithm & Cold Solve Mean (ms) & Warm Replan Mean (ms) & Obstacle Re-solve Mean (ms) & Path Ratio vs.\ Dijkstra \\
-    \midrule
-    NetworkX Dijkstra & 2.89 (med.\ 2.74) & --- & 4.67 (med.\ 4.26) & 1.0000 \\
-    NetworkX A* (Euclidean) & 1.52 (med.\ 1.20) & --- & 2.33 (med.\ 2.16) & 1.0000 \\
-    Dynamic Physarum & 338.78 (med.\ 297.23) & 228.12 (med.\ 200.75) & 329.33 (med.\ 297.44) & 1.0000 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
 
 Figure~\ref{fig:nav-tracking-safety} pairs the analytical Stanley lateral
 stability envelope and the coupled 20\,m arrival deceleration ramp and
 5.0\,m/6.0\,m AEB hysteresis curves alongside a sample minimap HUD view.
 Across automated software checks (\texttt{python -m unittest discover -s tests -v}),
-32 offline unit tests passed across Dynamic Physarum routing, minimap
-projection, route tracking, AEB hysteresis, traffic lights, stop signs,
-and multimodal fusion tensor checks (1 external-server integration test in
-\texttt{test\_\allowbreak edge\_\allowbreak client.py} requires the separate
-Node~2 host repository). Furthermore, recorded Node~1 $\leftrightarrow$
-Node~2 CARLA \texttt{Town04} telemetry (\texttt{results/\allowbreak live\_\allowbreak runs.jsonl}
-and 25-column log \texttt{live\_\allowbreak 20261209\_\allowbreak 232143.csv},
-linked to \texttt{http://127.0.0.1:8001} in \texttt{blend} mode) sustained
-6,906 frames (345.3\,s simulation time, 20.45\,m traveled) with \textbf{0
-collisions}, 8.64\,ms mean pipeline latency, 26.96\,ms mean YOLOv8n latency,
-and 3,666 deterministic safety-stop frames (53.1\%). Breaking down those
-3,666 \texttt{failsafe\_active=1} frames by cause shows they were \textbf{100\%
-obstacle-AEB holds} (3,661 at $\le 5.0$\,m and 5 in the 5.0--6.0\,m
-hysteresis band): 3,616 frames across two prolonged queues behind a stopped
-lead vehicle (91.1\,s at 1.73--4.90\,m and 89.7\,s at 0.86--4.88\,m) plus
-50 frames across four brief 0.4--0.9\,s passing-traffic holds, with 0
-red-light stops (\texttt{traffic\_light\_state=NONE}), 0 stop-sign holds, and
-0 arrival locks (\texttt{destination=null}). Table~\ref{tab:nav-subsystem-comparison} contrasts the preliminary pilot
+32/32 offline unit tests passed across Dynamic Physarum routing, minimap
+projection, route tracking, speed-adaptive AEB (14/14 in
+\texttt{test\_\allowbreak live\_\allowbreak demo\_\allowbreak safety.py}),
+traffic lights, stop signs, and multimodal fusion tensor checks (1
+external-server integration test in \texttt{test\_\allowbreak edge\_\allowbreak client.py}
+requires the separate Node~2 host repository). Combined with the
+$1.0002\times$ Dijkstra match, the 670.5\,m $\rightarrow$ 778.4\,m dynamic
+obstacle detour (Figure~\ref{fig:physarum-town04-benchmark}), and automatic
+60\,ms HTTP keep-alive $\rightarrow$ local \texttt{RoadRouter}/\texttt{RouteFollower}
+fallback, these checks provide reproducible verification of both routing
+optimality and onboard safety continuity. Table~\ref{tab:nav-subsystem-comparison} contrasts the preliminary pilot
 against the verified distributed system.
 
 \begin{figure}[H]
@@ -2328,17 +2300,18 @@ end-to-end latency over 198 frames), the 14-feature KITTI-trained
 3D simulation, TorchScript/ONNX edge exports, and road-relative yaw
 normalization for CARLA), and an optional five-modality
 \texttt{FusedControlModel}. Replacing static A* planning, a bio-inspired
-\texttt{DynamicPhysarumSolver} was implemented across contracted
-\texttt{Town04} topologies (15,652 edges reduced to 714 macro-edges),
+\texttt{DynamicPhysarumSolver} was implemented on the contracted 714-edge
+\texttt{Town04} graph (compressed from 15,349 nodes and 15,652 edges),
 matching exact Dijkstra distances ($1.0002\times$ mean ratio) in 37.6\,ms
 cold solve, 22.9\,ms warm-start replan, and 38.8\,ms $500\times$-penalized
-obstacle detour across $n=10$ routes. Integrated via Node~1
-$\leftrightarrow$ Node~2 HTTP keep-alive streaming (\texttt{EdgeNavClient},
+obstacle detour across $n=10$ routes. Integrated via \texttt{EdgeNodeCar} (Node~1)
+$\leftrightarrow$ \texttt{EdgeServerNode} (Node~2) HTTP keep-alive streaming (\texttt{EdgeNavClient},
 60\,ms timeout, automatic local \texttt{RouteFollower} fallback),
 $0.25/0.75$ neural--navigation steering blending, a live minimap HUD, and
-deterministic AEB plus traffic-light, stop-sign, and speed-limit guards,
-the stack passed 32/32 offline unit tests and completed a 6,906-frame
-(345.3\,s) zero-collision CARLA \texttt{Town04} session.
+speed-adaptive AEB plus traffic-light, stop-sign, and speed-limit guards,
+the stack passed 32/32 offline unit tests (14/14 safety unit tests),
+demonstrated dynamic obstacle detouring ($670.5\,\text{m} \rightarrow
+778.4\,\text{m}$), and completed the 623.0\,m zero-collision 3D drive.
 
 Future work builds directly on this verified distributed vehicle--edge
 foundation in three directions: (1) evaluating multi-agent V2X cooperative

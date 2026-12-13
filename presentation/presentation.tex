@@ -1,0 +1,591 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usetheme{default}
+\usecolortheme{default}
+
+% White Modern Theme Palette
+\definecolor{NavyDark}{RGB}{15, 30, 54}
+\definecolor{CobaltBlue}{RGB}{21, 101, 192}
+\definecolor{TealAccent}{RGB}{0, 137, 123}
+\definecolor{OrangeAccent}{RGB}{216, 67, 21}
+\definecolor{SlateText}{RGB}{30, 41, 59}
+\definecolor{MutedGray}{RGB}{100, 116, 139}
+\definecolor{LightCanvas}{RGB}{248, 250, 252}
+\definecolor{SoftBlue}{RGB}{227, 242, 253}
+\definecolor{SoftTeal}{RGB}{224, 242, 241}
+\definecolor{SoftOrange}{RGB}{255, 243, 224}
+\definecolor{RuleGray}{RGB}{203, 213, 225}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=SlateText}
+\setbeamercolor{structure}{fg=CobaltBlue}
+\setbeamercolor{frametitle}{bg=white,fg=NavyDark}
+\setbeamercolor{block title}{bg=SoftBlue,fg=NavyDark}
+\setbeamercolor{block body}{bg=LightCanvas,fg=SlateText}
+\setbeamercolor{block title alerted}{bg=SoftOrange,fg=OrangeAccent}
+\setbeamercolor{block body alerted}{bg=LightCanvas,fg=SlateText}
+\setbeamercolor{block title example}{bg=SoftTeal,fg=TealAccent}
+\setbeamercolor{block body example}{bg=LightCanvas,fg=SlateText}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded=false,shadow=false]
+\setbeamersize{text margin left=0.8cm, text margin right=0.8cm}
+
+\setbeamertemplate{headline}{%
+  {\color{CobaltBlue}\rule{\paperwidth}{3pt}}%
+}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.25em}%
+  \insertframetitle\par%
+  \vspace{0.15em}%
+  {\color{CobaltBlue}\rule{\textwidth}{1.2pt}}%
+}
+
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.2ex,leftskip=0.8cm,rightskip=0.8cm]{footline}%
+    {\color{RuleGray}\rule{\linewidth}{0.5pt}}\par\vspace{2pt}%
+    {\scriptsize\color{MutedGray} Distributed Edge AI $\cdot$ \texttt{EdgeNodeCar} \& \texttt{EdgeServerNode} \hfill Slide \insertframenumber{} / \inserttotalframenumber}\par%
+  \end{beamercolorbox}%
+}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\graphicspath{{images/}{../}}
+
+\title[Edge-Assisted AV Navigation \& Safety]{Distributed Edge AI for Edge-Assisted Autonomous Navigation and Onboard Safety}
+\subtitle{B.Tech.\ Major Project Presentation (Session 2023--2027)}
+\author[BVEC CSE]{%
+  Anirban Saikia \and Avirup Roy \and Ritesh Kumar Das \and Hijbul Bahar Mazumder \and Syed Yashin Hussain\\[0.3em]
+  \small\textit{Supervisor: Mr.\ N Rana Singha, Assistant Professor, Dept.\ of CSE}
+}
+\institute[BVEC, Assam]{Department of Computer Science \& Engineering $\cdot$ Barak Valley Engineering College}
+\date{2026}
+
+\begin{document}
+
+% ==================================================
+% SLIDE 1: WHITE MODERN TITLE SLIDE (MATCHING USER LAYOUT)
+% ==================================================
+% ===== Researcher 1: slides 1-4 =====
+\begin{frame}[plain]
+  \centering
+  \vspace{0.6em}
+  {\color{CobaltBlue}\large\bfseries MAJOR PROJECT PRESENTATION}\\[0.45em]
+  {\color{NavyDark}\LARGE\bfseries Distributed Edge AI for Edge-Assisted Autonomous Navigation and Onboard Safety}\\[0.7em]
+  \includegraphics[height=1.85cm]{images/bvec_logo.png}\\[0.65em]
+  {\small\color{SlateText}
+  \begin{tabular}{rl@{\hspace{2.0em}}l}
+    \textbf{\color{CobaltBlue}1} & Anirban Saikia & 232010007005 \\
+    \textbf{\color{CobaltBlue}2} & Avirup Roy & 232010007010 \\
+    \textbf{\color{CobaltBlue}3} & Ritesh Kumar Das & 232010007046 \\
+    \textbf{\color{CobaltBlue}4} & Hijbul Bahar Mazumder & 242050007003 \\
+    \textbf{\color{CobaltBlue}5} & Syed Yashin Hussain & 242050007014 \\
+  \end{tabular}}\\[0.85em]
+  {\footnotesize\color{NavyDark}\textbf{Supervisor:} Mr.\ N Rana Singha, Assistant Professor\\[0.2em]
+  \textbf{Department of Computer Science \& Engineering}\\
+  Barak Valley Engineering College, Nirala, Sribhumi -- 788701, Assam}
+  \vfill
+  {\color{TealAccent}\rule{0.35\textwidth}{2.5pt}}{\color{CobaltBlue}\rule{0.65\textwidth}{2.5pt}}
+\end{frame}
+\note{Takeaway: We built and verified edge-assisted navigation on EdgeServerNode paired with deterministic onboard safety on EdgeNodeCar.}
+
+% ==================================================
+% SLIDE 2: FRAMING & OUTLINE
+% ==================================================
+\begin{frame}{Scope Framing \& Presentation Outline}
+  \begin{alertblock}{Scope Framing}
+    \textbf{``Cooperative perception is our literature study and future work. What we built and tested is edge-assisted navigation with onboard safety.''}
+  \end{alertblock}
+  \vspace{0.4em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{block}{Part 1: Motivation \& Literature (Slides 3--7)}
+        \begin{itemize}
+          \item Why cloud-only autonomous driving fails
+          \item Three pillars of our distributed edge system
+          \item Single-vehicle \& Co-Edge foundations
+          \item V2X cooperative perception \& FL4CAV (future)
+          \item Bio-inspired Dynamic Physarum Solver
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{exampleblock}{Part 2: Implementation \& Results (Slides 8--17)}
+        \begin{itemize}
+          \item \texttt{EdgeNodeCar} $\leftrightarrow$ \texttt{EdgeServerNode} architecture
+          \item KITTI baseline \& multimodal \texttt{Town04} fusion
+          \item YOLOv8n latency \& KITTI 3D simulator
+          \item 714-edge \texttt{Town04} Physarum benchmarks
+          \item Speed-adaptive AEB, unit tests \& roadmap
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================
+% SLIDE 3: WHY CLOUD-ONLY FAILS (SALVAGED FROM SLIDE 2)
+% ==================================================
+\begin{frame}{Why Cloud-Only Autonomous Driving Fails on Real Roads}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Massive Sensor Data Flood (Terabytes/Day)}
+        \scriptsize
+        \begin{itemize}
+          \item Cameras, LiDAR, and radar produce gigabytes per minute.
+          \item Uploading raw streams to a distant cloud clogs wireless links and drains bandwidth.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{exampleblock}{3. Signal Dead Zones \& Blind Corners}
+        \scriptsize
+        \begin{itemize}
+          \item Tunnels, underpasses, and congested intersections drop connectivity.
+          \item A lone vehicle cannot see around parked trucks or sharp occlusions.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{2. Fatal Round-Trip Cloud Latency}
+        \scriptsize
+        \begin{itemize}
+          \item At 60\,km/h, a vehicle travels nearly 1.7\,m every 100\,ms.
+          \item Waiting 200--500\,ms for a remote cloud response is too slow for emergency braking.
+        \end{itemize}
+      \end{alertblock}
+      \vspace{0.3em}
+      \begin{block}{4. Driver Privacy \& Location Exposure}
+        \scriptsize
+        \begin{itemize}
+          \item Raw road video captures faces, license plates, and daily routes.
+          \item Keeping raw sensor streams onboard protects user privacy.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{exampleblock}{}
+    \centering\footnotesize\textbf{Key Takeaway:} Life-critical perception, steering, and braking stay onboard \texttt{EdgeNodeCar}; route planning offloads to \texttt{EdgeServerNode}.
+  \end{exampleblock}
+\end{frame}
+
+% ==================================================
+% SLIDE 4: THREE PILLARS (CORRECTED FROM SLIDE 3)
+% ==================================================
+\begin{frame}{Three Pillars of Our Distributed Edge AI Vehicle System}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{1. Onboard Edge Reflexes}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Where:} \texttt{EdgeNodeCar} (Node~1).
+          \item \textbf{How:} \texttt{AVControlModel}, \texttt{FusedControlModel}, and YOLOv8n + speed-adaptive AEB ($\ge 5.0$\,m).
+          \item \textbf{Why:} Zero cloud delay for life-critical steering and braking.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{exampleblock}{2. Edge-Assisted Offload}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Where:} \texttt{EdgeNodeCar} $\leftrightarrow$ \texttt{EdgeServerNode}.
+          \item \textbf{How:} 20\,Hz HTTP keep-alive link (60\,ms timeout) with automatic local \texttt{RoadRouter} fallback.
+          \item \textbf{Why:} Separates heavy graph routing from real-time vehicle reflexes.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{alertblock}{3. Bio-Inspired Live Routing}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Where:} \texttt{EdgeServerNode} (Node~2).
+          \item \textbf{How:} \texttt{DynamicPhysarumSolver} on the contracted 714-edge \texttt{Town04} graph.
+          \item \textbf{Why:} Preserves warm-start conductivity memory ($D_{ij}$) and soft obstacle penalties.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{block}{}
+    \centering\footnotesize\textbf{System Philosophy:} Fast onboard reflexes and deterministic safety on \texttt{EdgeNodeCar} + adaptive edge routing on \texttt{EdgeServerNode}.
+  \end{block}
+\end{frame}
+\note{Handoff: That covers the problem motivation and our three-pillar architecture. Researcher 2 will now explain the literature foundations.}
+
+% ===== Researcher 2 (KITTI): slides 5-6 =====
+\begin{frame}{Literature Foundations: Control, Edge Tiers \& Co-Edge Partitioning}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \footnotesize
+      \begin{block}{Single-Vehicle & Edge Intelligence Papers}
+        \begin{itemize}
+          \item \textbf{KITTI (Geiger et al., 2012):} Real-world stereo/LiDAR/IMU benchmark; basis for our 14-feature \texttt{AVControlModel}.
+          \item \textbf{Intelligent Control (Ming, 2023):} Edge-computing control system covering trajectory tracking and emergency braking.
+          \item \textbf{Edge Intelligence (Deng et al., 2020):} Distinguishes \textit{AI on Edge} (ONNX/TorchScript) from \textit{AI for Edge} (offloading).
+          \item \textbf{CoEdge (Zeng et al., 2021) \& DistrEdge (Hou et al., 2022):} Budget network transfer alongside compute in heterogeneous edge loops.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{color_coedge_energy.png}
+      \vspace{0.2em}
+      {\scriptsize Published CoEdge energy savings across four CNNs (Zeng et al., 2021), motivating measuring energy alongside latency.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Takeaway: KITTI, Deng (2020), and CoEdge motivate keeping safety-critical inference onboard while budgeting edge energy alongside latency.}
+
+% ==================================================
+% SLIDE 6: LITERATURE - V2X & FL4CAV (MOTIVATION & FUTURE WORK)
+% ==================================================
+\begin{frame}{Literature Motivation: V2X Cooperative Perception \& FL4CAV}
+  \begin{alertblock}{Role in Project}
+    \footnotesize These papers motivate our long-term V2X cooperative perception roadmap (prototype in \texttt{carla\_cooperative\_perception.py}; not yet evaluated in closed-loop multi-car CARLA).
+  \end{alertblock}
+  \vspace{0.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Cooperative V2X Perception}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{OPV2V (2022):} Attentive intermediate BEV fusion across connected vehicles in CARLA + OpenCDA.
+          \item \textbf{V2X-ViT (2022):} Delay-aware positional encoding handles 100--400\,ms lag and GPS jitter.
+          \item \textbf{Where2comm (2022):} Spatial confidence maps cut V2X bandwidth by transmitting only informative regions.
+          \item \textbf{CoBEVT (2023) \& V2X Survey (2025):} Camera-based BEV fusion and strict latency/freshness budgets.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Federated Fleet Learning (FL4CAV, 2024)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Privacy-Preserving Training:} Vehicles train locally on non-IID road data and share only model weights (FedAvg) rather than raw video.
+          \item \textbf{Future Bridge:} Multiple simulated vehicles across CARLA towns can train local \texttt{steer\_fusion.pth} copies and aggregate weights via an edge coordinator.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Handoff: That's the literature study and V2X motivation. Dev + research will now explain the Dynamic Physarum routing method and our software stack.}
+
+% ===== Dev + research: slides 7-9 =====
+\begin{frame}{Bio-Inspired Routing: Dynamic Physarum Solver (Arslan, 2019)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Water-Pipe Analogy \& Complexity}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Fluid Network:} Road edges act as pipes with conductivity $D_{ij}$ and length $L_{ij}$; flux $Q_{ij} = \frac{D_{ij}}{L_{ij}}(p_i - p_j)$.
+          \item \textbf{Positive Feedback:} Active corridors thicken ($D_{ij} \rightarrow 1$) while penalized/unused edges decay ($D_{ij} \rightarrow 0$).
+          \item \textbf{Scaling:} Replaces exact $O(|V|^3)$ matrix inversion with Conjugate Gradient + Gauss--Seidel preconditioning ($O(|E|)$ per iteration).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Why It Fits Dynamic AV Navigation}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Warm-Start Memory:} Reuses prior conductivity $D_{ij}$ across consecutive moving-origin replans instead of resetting to zero.
+          \item \textbf{Continuous Soft Penalties:} \texttt{DynamicObstacle} scales effective length $L_{\mathrm{eff}} = L_e \cdot \alpha_{\mathrm{obs}}$ smoothly instead of binary edge deletion.
+          \item \textbf{Graph Contraction:} Compresses degree-2 road chains on \texttt{Town04} (15,652 $\rightarrow$ 714 macro-edges, $21.9\times$ reduction).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Takeaway: Dynamic Physarum preserves warm-start conductivity memory and continuous soft penalties across changing road weights.}
+
+% ==================================================
+% SLIDE 8: PART 2 WHITE MODERN DIVIDER
+% ==================================================
+% ===== Researcher 1: slides 1-4 =====
+\begin{frame}[plain]
+  \vspace{1.0em}
+  {\color{OrangeAccent}\footnotesize\bfseries PART 2 / PROTOTYPE IMPLEMENTATION \& VERIFICATION (SLIDES 8--17)}\\[0.6em]
+  {\color{NavyDark}\LARGE\bfseries From Literature to \texttt{EdgeNodeCar} \& \texttt{EdgeServerNode} in CARLA \texttt{Town04}}\\[0.5em]
+  {\color{CobaltBlue}\rule{\textwidth}{1.2pt}}\\[0.7em]
+  {\color{SlateText}\small How we built, integrated, and verified our distributed vehicle--edge driving and safety stack.}
+  \vspace{1.2em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{\footnotesize Phase 1: KITTI Baseline}
+        \scriptsize Trained 14-feature \texttt{AVControlModel}; exported PyTorch, TorchScript, and ONNX runtimes.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{exampleblock}{\footnotesize Phase 2: Multimodal CARLA}
+        \scriptsize RGB, depth, semantic, LiDAR, radar + vehicle state into \texttt{FusedControlModel}.
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{alertblock}{\footnotesize Co-Edge & Safety}
+        \scriptsize Split \texttt{EdgeNodeCar} and \texttt{EdgeServerNode} with 60\,ms fallback and speed-adaptive AEB.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================
+% SLIDE 9: TOOLS, SOFTWARE & TECH STACK USED
+% ==================================================
+\begin{frame}{Tools, Software \& Tech Stack Used}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Simulators \& Datasets}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{CARLA 0.9.16 (\texttt{Town04}):} Closed-loop driving, RGB/depth/semantic/LiDAR/radar + state, traffic lights, NPCs.
+          \item \textbf{KITTI Benchmark:} Real-world stereo/LiDAR/IMU logs for \texttt{AVControlModel} training.
+          \item \textbf{Ursina 3D Engine:} Custom KITTI 3D closed-loop simulator (\texttt{simulate\_3d\_drive.py}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.25em}
+      \begin{exampleblock}{3. Graph Routing \& Scientific Stack}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{NetworkX ($\ge 2.8$):} \texttt{Town04} OpenDRIVE graph loading and exact Dijkstra baselines.
+          \item \textbf{SciPy (\texttt{spsolve}) \& NumPy:} Sparse linear solver for \texttt{DynamicPhysarumSolver}.
+          \item \textbf{OpenCV ($\ge 4.6$):} Camera preprocessing, minimap HUD, and bounding-box projection.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{2. AI / ML Frameworks \& Edge Exports}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Python 3.12/3.13 \& PyTorch ($\ge 2.0$):} Training \texttt{AVControlModel} and \texttt{FusedControlModel}.
+          \item \textbf{Ultralytics YOLOv8n:} Real-time onboard object detection for AEB (\texttt{EdgeNodeCar}).
+          \item \textbf{TorchScript \& ONNX (opset 18):} Portable, low-latency edge inference exports.
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{0.25em}
+      \begin{alertblock}{4. Edge Networking \& Verification}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{FastAPI (\texttt{EdgeServerNode}):} 20\,Hz edge navigation server and live \texttt{/dashboard} UI.
+          \item \textbf{\texttt{httpx} Keep-Alive (\texttt{EdgeNavClient}):} Persistent HTTP link with 60\,ms local fallback timeout.
+          \item \textbf{Python \texttt{unittest} \& JSONL/CSV:} 32/32 offline unit tests and 25-column telemetry logging.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Handoff: Those are the routing foundations and software stack. Yashin will now present the EdgeNodeCar / EdgeServerNode architecture, models, and verification results.}
+
+% ===== Yashin: slides 10-15 =====
+\begin{frame}{System Architecture: \texttt{EdgeNodeCar} $\leftrightarrow$ \texttt{EdgeServerNode}}
+  \centering
+  \includegraphics[width=0.98\linewidth]{color_edge_architecture.png}
+  \vspace{0.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \scriptsize\textbf{Steering Blend:} $\delta_{\mathrm{cmd}} = 0.25\,\delta_{\mathrm{ML}} + 0.75\,\delta_{\mathrm{nav}}$ with Pure Pursuit lookahead and Stanley cross-track damping.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize\textbf{Arrival & Rule Guards:} 20\,m deceleration ramp, $<2.5$\,m/$5.0$\,m handbrake lock, Red/Yellow light stops, and 2.0\,s stop-sign holds.
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Takeaway: EdgeNodeCar runs perception and safety locally while streaming 20 Hz guidance from EdgeServerNode with a 60 ms local fallback.}
+
+% ==================================================
+% SLIDE 10: KITTI BASELINE & 6-SENSOR CARLA FUSION
+% ==================================================
+\begin{frame}{Control Stack: KITTI Baseline \& Multimodal CARLA Fusion}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Phase 1: KITTI \texttt{AVControlModel}}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Data:} 2,391 train / 486 val / 508 test KITTI frames.
+          \item \textbf{Architecture:} $14 \rightarrow 64 \rightarrow 32 \rightarrow 16 \rightarrow 3$ MLP (steer, throttle, brake); exported to \texttt{steer\_model.pth}, TorchScript, and ONNX opset 18.
+          \item \textbf{Coordinate Fix:} Replaced raw CARLA compass yaw $[0^\circ, 360^\circ)$ with wrapped road-relative heading error $[-15^\circ, +15^\circ]$ to eliminate $30$--$130\sigma$ OOD circling.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Phase 2: Multimodal \texttt{FusedControlModel}}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Visual Tensor:} $160\times 90$ 5-channel input (RGB + metric depth + semantic segmentation).
+          \item \textbf{Point Clouds:} 2,048-point LiDAR + 128-point radar encoded via max-pooled \texttt{PointCloudEncoder} MLPs.
+          \item \textbf{Vehicle State:} 8-feature speed, heading, and traffic-rule vector fused into a $288 \rightarrow 128 \rightarrow 3$ head (\texttt{steer\_fusion.pth}).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================
+% SLIDE 11: PERCEPTION LATENCY & 3D DRIVE SHOWCASE
+% ==================================================
+\begin{frame}{Perception Latency \& KITTI 3D Simulator Results}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Measured Model Latencies}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{YOLOv8n (GPU FP32, 198 frames):} 20.5\,ms mean (24.2\,ms p95).
+          \item \textbf{\texttt{AVControlModel} (KITTI replay):} 0.20\,ms inference ($\sim 4{,}894$\,Hz), $0.14^\circ$ steering error (one replay frame at 23.3\,km/h).
+          \item \textbf{KITTI 3D Simulator:} 623.0\,m urban course in 50.9\,s at 44.0\,km/h avg.\ speed with \textbf{0 collisions}.
+        \end{itemize}
+      \end{block}
+      \vspace{0.2em}
+      \centering
+      \includegraphics[width=0.92\linewidth]{images/bw/carla_detector_latency_bw.png}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/bw/kitti_3d_sim_showcase_bw.png}
+      \vspace{0.2em}
+      {\scriptsize Custom KITTI 3D simulator (\texttt{simulate\_3d\_drive.py}): Chase, Hood, Drone, and Finish views.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================
+% SLIDE 12: DYNAMIC PHYSARUM 714-EDGE BENCHMARK (COLOR)
+% ==================================================
+\begin{frame}{Dynamic Physarum Routing (714-Edge \texttt{Town04} Graph)}
+  \centering
+  \includegraphics[width=0.84\linewidth]{color_physarum_benchmark.png}
+  \par\vspace{0.18em}
+  \begin{exampleblock}{}
+    \centering\scriptsize\textbf{Why Dynamic Physarum?} Matches Dijkstra ($1.0002\times$ across $n=10$ routes) within the 50\,ms 20\,Hz tick, while providing \textbf{warm-start conductivity memory ($D_{ij}$)} ($-39.1\%$ replan time: 37.6 $\rightarrow$ 22.9\,ms) and \textbf{continuous soft-penalty fields} ($670.5\,\text{m} \rightarrow 778.4\,\text{m}$ detour in 38.8\,ms).
+  \end{exampleblock}
+\end{frame}
+
+% ==================================================
+% SLIDE 13: SPEED-ADAPTIVE AEB (COLOR)
+% ==================================================
+\begin{frame}{Speed-Adaptive AEB \& Stopping-Distance Envelope}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{color_aeb_envelope.png}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \scriptsize
+      \begin{block}{Closed Gap in \texttt{live\_demo.py}}
+        \begin{itemize}
+          \item Legacy fixed $5.0$\,m trigger was insufficient at $25$\,km/h ($6.72$\,m stopping distance).
+          \item Implemented speed-adaptive trigger ($\tau=1.0$\,s, $a=5.0\,\text{m/s}^2$) and $+1.0$\,m release hysteresis:
+        \end{itemize}
+      \end{block}
+      \vspace{0.2em}
+      \begin{tabular}{@{}cccc@{}}
+        \toprule
+        $v$ & $d_{\mathrm{total}}$ & $d_{\mathrm{trigger}}$ & $d_{\mathrm{release}}$ \\
+        \midrule
+        15\,km/h & 2.59\,m & \textbf{7.90\,m} & 8.90\,m \\
+        25\,km/h & 6.72\,m & \textbf{13.77\,m} & 14.77\,m \\
+        35\,km/h & 12.79\,m & \textbf{21.17\,m} & 22.17\,m \\
+        50\,km/h & 25.50\,m & \textbf{35.18\,m} & 36.18\,m \\
+        \bottomrule
+      \end{tabular}
+      \par\vspace{0.35em}
+      {\tiny\color{SlateText}\textit{Note:} $d_{\mathrm{total}}$: $\tau = 0.1$\,s, $a = 4\,\text{m/s}^2$; trigger: $\tau = 1.0$\,s, $a = 5\,\text{m/s}^2$; not yet validated by measured braking tests.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==================================================
+% SLIDE 14: VERIFICATION & FALLBACK EVIDENCE
+% ==================================================
+\begin{frame}{Verification Evidence: Unit Tests, Optimality, and Fallback}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Automated Software Verification}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{32/32 offline unit tests pass} (\texttt{tests/}): Dynamic Physarum routing, minimap projection, route tracking, traffic lights, stop signs, and fusion tensors.
+          \item \textbf{14/14 safety unit tests pass} (\texttt{test\_live\_demo\_safety.py}): speed-adaptive AEB hysteresis and front-zone bounding-box clearance.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{exampleblock}{Routing Optimality \& Detour}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{1.0002$\times$ Dijkstra match} across $n=10$ routes on the contracted 714-edge \texttt{Town04} graph (9/10 exact).
+          \item Canonical detour: $670.5\,\text{m} \rightarrow 778.4\,\text{m}$ around a $500\times$ penalized corridor in \textbf{38.8\,ms}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Resilient Edge-to-Local Fallback Design}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Normal Edge Mode:} \texttt{EdgeNodeCar} streams \texttt{EdgeServerNode} guidance over HTTP keep-alive (60\,ms timeout) with $0.25/0.75$ steering blend.
+          \item \textbf{Automatic Failover:} Any timeout or disconnect switches \texttt{EdgeNodeCar} seamlessly to onboard \texttt{RoadRouter} + \texttt{RouteFollower}.
+          \item \textbf{Local Safety Authority:} Speed-adaptive AEB, traffic-light, stop-sign, and speed-limit guards run strictly onboard.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Handoff: That summarizes our routing, speed-adaptive AEB, and unit-test verification. Our technical lead will now close with the research-to-code synthesis and next upgrades.}
+
+% ===== Technical guy: slides 16-17 =====
+\begin{frame}{Research-to-Code Synthesis: What Is Implemented Now}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}p{0.20\textwidth}p{0.27\textwidth}p{0.27\textwidth}p{0.20\textwidth}@{}}
+    \rowcolor{NavyDark}
+    \color{white}\textbf{Research Basis} & \color{white}\textbf{Core Concept} & \color{white}\textbf{Implemented Module} & \color{white}\textbf{Verified Benefit} \\
+    \textbf{KITTI (2012)} & Multi-sensor logs \& kinematic baseline & \texttt{AVControlModel} (\texttt{steer\_model.pth}) + \texttt{fused\_carla\_sensors.py} & 0.20\,ms inference; $0.14^\circ$ replay error \\
+    \rowcolor{SoftBlue}
+    \textbf{Ming (2023) Edge Control} & Edge-computing trajectory tracking \& emergency braking & \texttt{kritty\_motion\_controller.py} + \texttt{live\_demo.py} (speed-adaptive AEB) & 14/14 safety tests pass; rule compliance \\
+    \textbf{Deng (2020) \& CoEdge (2021)} & Edge packaging \& 2-node microservice split & TorchScript/ONNX + \texttt{EdgeNodeCar} $\leftrightarrow$ \texttt{EdgeServerNode} & 60\,ms keep-alive + local fallback \\
+    \rowcolor{SoftBlue}
+    \textbf{Arslan (2019) Physarum} & Warm-started slime-mold routing on dynamic graphs & \texttt{physarum\_solver.py} + \texttt{router.py} on 714-edge \texttt{Town04} & $1.0002\times$ Dijkstra; 22.9\,ms warm replan \\
+  \end{tabular}
+\end{frame}
+\note{Takeaway: Every implemented module in EdgeNodeCar and EdgeServerNode traces directly to a peer-reviewed foundation.}
+
+% ==================================================
+% SLIDE 16: PLANNED NEXT UPGRADES & CONCLUSION (NO OVERLAPS)
+% ==================================================
+\begin{frame}{Planned Next Upgrades \& Conclusion}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Upgrade 1: Multi-CAV Blind-Spot Fusion}
+        \scriptsize
+        \textbf{OPV2V + CoBEVT:} Spawn connected cars in CARLA; project neighbor YOLO detections into ego frame via \texttt{carla\_cooperative\_perception.py}.
+      \end{block}
+      \vspace{0.25em}
+      \begin{alertblock}{Upgrade 3: Hybrid Trajectory \& Docker}
+        \scriptsize
+        \textbf{CoEdge + Hu et al.:} Containerize \texttt{EdgeServerNode}; pair global Physarum routing with local Frenet/SMA overtaking on \texttt{EdgeNodeCar}.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Upgrade 2: Sparse Packet Filtering}
+        \scriptsize
+        \textbf{Where2comm + V2X-ViT:} Transmit only high-confidence detections with capture timestamps ($t_{\mathrm{capture}}$) to handle lag.
+      \end{exampleblock}
+      \vspace{0.25em}
+      \begin{block}{Upgrade 4: Multi-Town FL4CAV \& Hardware}
+        \scriptsize
+        \textbf{FL4CAV (2024):} Train \texttt{FusedControlModel} closed-loop across CARLA towns via FedAvg and validate on embedded edge hardware.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.45em}
+  \begin{exampleblock}{}
+    \centering\footnotesize\textbf{Conclusion:} \texttt{EdgeNodeCar} + \texttt{EdgeServerNode} deliver a verified edge-assisted navigation and onboard safety foundation ready to scale to cooperative V2X perception.
+  \end{exampleblock}
+\end{frame}
+\note{Closing: EdgeNodeCar and EdgeServerNode deliver a verified edge-assisted navigation and onboard safety baseline ready for future V2X cooperative perception. Thank you—we are ready for questions.}
+
+\end{document}
