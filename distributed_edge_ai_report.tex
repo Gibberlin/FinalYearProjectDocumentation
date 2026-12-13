@@ -13,8 +13,6 @@
 \usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{float}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta}
 \usepackage{caption}
 \usepackage{hyperref}
 \usepackage{titlesec}
@@ -398,42 +396,7 @@ resources.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.98\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\scriptsize,
-      nodebox/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=3.1cm, minimum height=1.45cm, inner sep=4pt},
-      v2x/.style={<->, dashed, thick},
-      backhaul/.style={<->, thick}
-    ]
-      \node[nodebox] (ego) at (0,0)
-        {\textbf{Ego vehicle}\\Camera / LiDAR / radar\\
-        Local perception and fallback};
-      \node[nodebox] (peers) at (5.0,0)
-        {\textbf{Peer vehicles}\\Local sensing and perception\\
-        Share selected messages};
-      \node[nodebox] (edge) at (10.0,0)
-        {\textbf{Roadside edge}\\Optional relay or cooperative\\
-        processing; fresh results only};
-      \node[nodebox] (cloud) at (15.0,0)
-        {\textbf{Cloud services}\\Long-term storage, offline training,\\
-        and model management};
-
-      \draw[v2x] (ego.east) -- (peers.west)
-        node[midway, above=2mm, fill=white, inner sep=1pt]
-        {V2V};
-      \draw[v2x] (peers.east) -- (edge.west)
-        node[midway, above=2mm, fill=white, inner sep=1pt]
-        {V2I};
-      \draw[backhaul] (edge.east) -- (cloud.west)
-        node[midway, above=2mm, fill=white, inner sep=1pt]
-        {Backhaul};
-
-      \node[align=center] at (7.5,-1.68)
-        {V2X may share selected raw data, features, or detections with pose/timestamp metadata.\\
-        Local perception remains available without edge or cloud connectivity.};
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.98\linewidth]{images/bw/fig_01_distributed_edge_ai_overview.png}
   \caption{Autonomous-Vehicle Cooperative Perception in a Distributed Edge Architecture.}
   \label{fig:distributed-edge-ai-overview}
 \end{figure}
@@ -673,42 +636,7 @@ making immediate driving decisions \cite{deng2020,biswas2023}.
 
 \begin{figure}[H]
   \centering
-  \begin{tikzpicture}[
-    font=\small,
-    flow/.style={-{Stealth[length=2mm]}, thick},
-    client/.style={draw, rounded corners, fill=gray!8,
-      minimum width=3.1cm, minimum height=0.85cm, align=center},
-    data/.style={draw, rounded corners, minimum width=1.8cm,
-      minimum height=0.55cm, align=center}
-  ]
-    \node[draw, rounded corners, fill=gray!8, minimum width=4.3cm,
-      minimum height=1cm, align=center] (server) at (0,3.5)
-      {\textbf{Global Model}\\Aggregation Server};
-    \node[client] (client1) at (-5.1,0.7)
-      {\textbf{Client 1}\\Local Training};
-    \node[client] (client2) at (0,0.7)
-      {\textbf{Client 2}\\Local Training};
-    \node[client] (clientn) at (5.1,0.7)
-      {\textbf{Client N}\\Local Training};
-    \node[data] (data1) at (-5.1,-1.0) {Local Data};
-    \node[data] (data2) at (0,-1.0) {Local Data};
-    \node[data] (datan) at (5.1,-1.0) {Local Data};
-
-    \draw[flow] ([xshift=-0.35cm]server.south) -- ([xshift=0.35cm]client1.north);
-    \draw[flow] ([xshift=0.35cm]client1.north) -- ([xshift=-0.35cm]server.south);
-    \draw[flow] (server.south) -- (client2.north);
-    \draw[flow] (client2.north) -- (server.south);
-    \draw[flow] ([xshift=0.35cm]server.south) -- ([xshift=-0.35cm]clientn.north);
-    \draw[flow] ([xshift=-0.35cm]clientn.north) -- ([xshift=0.35cm]server.south);
-    \node[draw=none, fill=white, inner sep=2pt, align=center]
-      at (-3.05,2.15) {Global model\\Model updates};
-    \node[draw=none, fill=white, inner sep=2pt, align=center]
-      at (3.05,2.15) {Global model\\Model updates};
-    \node at (2.55,0.7) {$\cdots$};
-    \draw[flow] (client1.south) -- (data1.north);
-    \draw[flow] (client2.south) -- (data2.north);
-    \draw[flow] (clientn.south) -- (datan.north);
-  \end{tikzpicture}
+  \includegraphics[width=0.92\linewidth]{images/bw/fig_02_federated_learning_workflow.png}
   \caption[Federated Learning Workflow]{Federated Learning Workflow. Adapted from Deng et al.\ \cite{deng2020}.}
   \label{fig:federated-learning-workflow}
 \end{figure}
@@ -729,31 +657,7 @@ Figure~\ref{fig:partitioned-collaborative-inference}.
 
 \begin{figure}[H]
   \centering
-  \begin{tikzpicture}[
-    x=0.68cm,
-    font=\small,
-    flow/.style={-{Stealth[length=2mm]}, thick},
-    block/.style={draw, rounded corners, fill=gray!8, align=center,
-      minimum width=3.2cm, minimum height=1cm}
-  ]
-    \node[font=\bfseries] at (3.2,3.25) {Device (Client)};
-    \node[font=\bfseries] at (12.4,3.25) {Edge Server};
-
-    \node[block] (device) at (3.2,1.85)
-      {First Part of Model\\Feature Extraction};
-    \node[block] (edge) at (12.4,1.85)
-      {Remaining Part of Model\\Inference};
-
-    \draw[flow] (-1.0,1.85) -- (device.west);
-    \node[left] at (-1.0,1.85) {Input Data};
-    \draw[flow] ([yshift=0.15cm]device.east) -- ([yshift=0.15cm]edge.west)
-      node[midway, above=3mm, fill=white, inner sep=2pt, align=center]
-      {Intermediate\\Activations};
-    \draw[flow] ([yshift=-0.15cm]edge.west) -- ([yshift=-0.15cm]device.east)
-      node[midway, below=3mm, fill=white, inner sep=2pt, align=center] {Results};
-    \draw[flow] (edge.east) -- (17.0,1.85);
-    \node[right] at (17.0,1.85) {Output};
-  \end{tikzpicture}
+  \includegraphics[width=0.92\linewidth]{images/bw/fig_03_partitioned_inference.png}
   \caption[Partitioned CNN Inference between a Device and Edge Server]{Partitioned CNN Inference between a Device and Edge Server. Adapted from Hou et al.\ \cite{hou2022}.}
   \label{fig:partitioned-collaborative-inference}
 \end{figure}
@@ -850,55 +754,7 @@ in the proposed project.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.9\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\scriptsize,
-      nodebox/.style={draw, rounded corners, fill=gray!8, align=center,
-        minimum width=3.2cm, minimum height=1.0cm, inner sep=4pt},
-      v2v/.style={<->, dashed, thick},
-      v2i/.style={<->, thick},
-      backhaul/.style={<->, densely dotted, thick}
-    ]
-      \node[nodebox] (cloud) at (0,4.2)
-        {\textbf{Cloud}\\Model and data services};
-      \node[nodebox] (edge) at (0,2.1)
-        {\textbf{Roadside edge}\\Optional relay / cooperative processing};
-      \node[nodebox] (v1) at (-4.4,0)
-        {\textbf{Ego vehicle}\\Local perception and fallback};
-      \node[nodebox] (v2) at (0,0)
-        {\textbf{Peer vehicle}\\Local perception};
-      \node[nodebox] (vn) at (4.4,0)
-        {\textbf{Other connected vehicles}\\Local perception};
-      \draw[v2v] (v1.east) -- node[above, fill=white, inner sep=1pt]
-        {V2V} (v2.west);
-      \draw[v2v] (v2.east) -- node[above, fill=white, inner sep=1pt]
-        {V2V} (vn.west);
-      \draw[v2i] ([xshift=-0.25cm]v1.north) --
-        ([yshift=-0.08cm]edge.west)
-        node[midway, above left=0.5mm, align=center, fill=white, inner sep=1pt]
-        {V2I\\selected payload};
-      \draw[v2i] ([yshift=-0.30cm]edge.west) --
-        ([xshift=0.25cm]v1.north)
-        node[midway, below right=0.5mm, align=center, fill=white, inner sep=1pt]
-        {fresh\\contribution};
-      \draw[v2i] ([xshift=-0.15cm]v2.north) -- ([xshift=-0.15cm]edge.south)
-        node[midway, left=1mm, fill=white, inner sep=1pt] {V2I};
-      \draw[v2i] ([xshift=0.15cm]edge.south) --
-        ([xshift=0.15cm]v2.north);
-      \draw[v2i] ([xshift=0.25cm]vn.north) --
-        ([yshift=-0.08cm]edge.east);
-      \draw[v2i] ([yshift=-0.30cm]edge.east) --
-        ([xshift=-0.25cm]vn.north);
-      \draw[backhaul] ([xshift=0.2cm]edge.north) --
-        ([xshift=0.2cm]cloud.south);
-      \node[align=center] at (0,5.25)
-        {Cloud link: aggregated data and model artifacts\\
-        (non-real-time services)};
-      \node[align=center] at (0,-1.45)
-        {V2V / V2I messages may contain raw observations, intermediate features, or detections,\\
-        accompanied by pose and timestamp metadata; local perception remains onboard.};
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.92\linewidth]{images/bw/fig_04_vehicle_communication_links.png}
   \caption{Vehicle Communication Links and Representative Cooperative-Perception Messages.}
   \label{fig:vehicle-communication-links}
 \end{figure}
@@ -995,28 +851,7 @@ measurement of latency, availability, and fallback behavior
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.95\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\small,
-      layer/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=4.0cm, minimum height=1.5cm, inner sep=5pt},
-      optional/.style={<->, dashed, thick}
-    ]
-      \node[layer] (vehicle) at (0,0)
-        {\textbf{Vehicle}\\Sensors and preprocessing\\
-        Local perception\\and fallback\\Select data to share};
-      \node[layer] (edge) at (6.0,0)
-        {\textbf{Roadside edge}\\Optional relay\\
-        Align pose/time\\Check freshness\\
-        Cooperative fusion};
-      \node[layer] (cloud) at (12.0,0)
-        {\textbf{Cloud}\\Long-term data storage\\
-        Offline model training\\
-        Model distribution\\and management};
-      \draw[optional] (vehicle.east) -- (edge.west);
-      \draw[optional] (edge.east) -- (cloud.west);
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.95\linewidth]{images/bw/fig_05_vehicle_edge_cloud_overview.png}
   \caption{Functional Roles of Vehicle, Roadside-Edge, and Cloud Layers.}
   \label{fig:vehicle-edge-cloud-overview}
 \end{figure}
@@ -1053,29 +888,7 @@ perception, learned continuous control, and rule-based safety compliance.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.98\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\scriptsize,
-      stage/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=2.7cm, minimum height=1.1cm, inner sep=4pt},
-      flow/.style={-{Stealth[length=2mm]}, thick}
-    ]
-      \node[stage] (sensors) at (0,0)
-        {\textbf{Sensor inputs}\\Camera, LiDAR, radar,\\GNSS / IMU};
-      \node[stage] (prepare) at (3.5,0)
-        {\textbf{Prepare data}\\Calibration, synchronization,\\preprocessing};
-      \node[stage] (perceive) at (7.0,0)
-        {\textbf{Perceive}\\Fusion, object detection,\\classification, tracking};
-      \node[stage] (scene) at (10.5,0)
-        {\textbf{Represent scene}\\Objects, free space,\\road context, ego state};
-      \node[stage] (predict) at (14.0,0)
-        {\textbf{Predict and support}\\Motion prediction and\\downstream decisions};
-      \draw[flow] (sensors.east) -- (prepare.west);
-      \draw[flow] (prepare.east) -- (perceive.west);
-      \draw[flow] (perceive.east) -- (scene.west);
-      \draw[flow] (scene.east) -- (predict.west);
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.98\linewidth]{images/bw/fig_06_autonomous_vehicle_ai_pipeline.png}
   \caption{Autonomous-Vehicle Sensor-to-Perception Workload Pipeline.}
   \label{fig:autonomous-vehicle-ai-pipeline}
 \end{figure}
@@ -1390,28 +1203,7 @@ Figure~\ref{fig:feasibility-assessment-framework}.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.98\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\scriptsize,
-      block/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=3.4cm, minimum height=1.0cm, inner sep=4pt},
-      criteria/.style={draw, rounded corners, fill=gray!5, align=center,
-        text width=4.3cm, minimum height=1.4cm, inner sep=4pt},
-      flow/.style={-{Stealth[length=2mm]}, thick}
-    ]
-      \node[block] (select) at (0,0)
-        {\textbf{Selected vehicle workload}\\Cooperative perception; feature sharing and fusion};
-      \node[criteria] (assess) at (4.93,0)
-        {\textbf{Assess feasibility}\\Hardware/memory; latency/bandwidth; energy; reliability; connectivity; cost};
-      \node[block] (compare) at (9.86,0)
-        {\textbf{Compare configurations}\\A: vehicle-only\\B: edge offload\\C: multi-agent, if feasible};
-      \node[block] (decision) at (14.34,0)
-        {\textbf{Prototype decision}\\Proceed, revise, or narrow};
-      \draw[flow] (select.east) -- (assess.west);
-      \draw[flow] (assess.east) -- (compare.west);
-      \draw[flow] (compare.east) -- (decision.west);
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.98\linewidth]{images/bw/fig_07_feasibility_assessment_framework.png}
   \caption{Proposed Feasibility-Assessment Framework.}
   \label{fig:feasibility-assessment-framework}
 \end{figure}
@@ -1514,35 +1306,7 @@ training.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.94\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\small,
-      block/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=3.8cm, minimum height=1.0cm, inner sep=4pt},
-      flow/.style={-{Stealth[length=2mm]}, thick}
-    ]
-      \node[font=\bfseries] at (0,3.4)
-        {Primary online task: cooperative perception};
-      \node[block] (sensor) at (-5.0,2.0)
-        {Ego vehicle\\Local perception and fallback};
-      \node[block] (agents) at (0,2.0)
-        {Peer vehicles\\Selected observations or messages};
-      \node[block] (fuse) at (5.0,2.0)
-        {Ego or optional edge\\Alignment and cooperative fusion};
-      \draw[flow] (sensor.east) -- (agents.west);
-      \draw[flow] (agents.east) -- (fuse.west);
-      \node[font=\bfseries] at (0,0.1)
-        {Secondary topic: periodic or offline training};
-      \node[block] (data) at (-5.0,-1.3)
-        {Vehicle or infrastructure\\Local driving data};
-      \node[block] (updates) at (0,-1.3)
-        {Local model training\\Exchange model updates};
-      \node[block] (aggregate) at (5.0,-1.3)
-        {Edge/cloud coordinator\\Aggregate and distribute models};
-      \draw[flow] (data.east) -- (updates.west);
-      \draw[flow] (updates.east) -- (aggregate.west);
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.94\linewidth]{images/bw/fig_08_proposed_technical_paths.png}
   \caption{Primary Cooperative Perception and Secondary Training Paths.}
   \label{fig:proposed-technical-paths}
 \end{figure}
@@ -1570,54 +1334,7 @@ model, message format, hardware, and task placement remain to be assessed.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.98\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\scriptsize,
-      block/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=3.4cm, minimum height=1.15cm, inner sep=4pt},
-      local/.style={-{Stealth[length=2mm]}, thick},
-      optional/.style={-{Stealth[length=2mm]}, thick, dashed},
-      support/.style={<->, densely dotted, thick}
-    ]
-      \node[font=\bfseries] at (0,5.4) {Ego vehicle};
-      \node[font=\bfseries] at (7.4,5.4) {Connected agents and communication};
-      \node[font=\bfseries] at (14.8,5.4) {Optional infrastructure};
-
-      \node[block] (sensors) at (0,4.0)
-        {\textbf{Sensor inputs}\\Camera / LiDAR / radar\\GNSS / IMU};
-      \node[block] (localperception) at (0,2.2)
-        {\textbf{Preprocess and local perception}\\Synchronize sensors; detect and track};
-      \node[block] (localview) at (0,0.2)
-        {\textbf{Local scene output and fallback}\\Always available to the ego vehicle};
-      \node[block] (selector) at (4.8,2.2)
-        {\textbf{Feature selection and encoding}\\
-        Raw data: high detail / high bandwidth\\
-        Intermediate features: model-dependent\\
-        Detections: smaller / less expressive\\
-        Include pose and timestamp metadata};
-      \node[block] (peers) at (9.6,4.0)
-        {\textbf{Peer vehicles}\\Their own sensors and local perception};
-      \node[block] (v2x) at (9.6,2.2)
-        {\textbf{V2V / V2I communication}\\Selected payloads plus pose and timestamps};
-      \node[block] (align) at (14.4,2.2)
-        {\textbf{Roadside edge (optional)}\\Relay; align pose/time; check freshness};
-      \node[block] (fusion) at (14.4,0.2)
-        {\textbf{Cooperative fusion (optional)}\\Return only timely supplementary results};
-      \node[block] (cloud) at (14.4,-1.8)
-        {\textbf{Cloud services}\\Long-term storage, offline model training,\\
-        and model management; outside live decisions};
-
-      \draw[local] (sensors.south) -- (localperception.north);
-      \draw[local] (localperception.south) -- (localview.north);
-      \draw[optional] (localperception.east) -- (selector.west);
-      \draw[optional] (selector.east) -- (v2x.west);
-      \draw[optional] (peers.south) -- (v2x.north);
-      \draw[optional] (v2x.east) -- (align.west);
-      \draw[local] (align.south) -- (fusion.north);
-      \draw[optional] (fusion.west) -- ++(-0.6,0) |- (0,-1.15) -- (localview.south);
-      \draw[support] (fusion.south) -- (cloud.north);
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.98\linewidth]{images/bw/fig_09_proposed_av_architecture.png}
   \caption[Proposed Cooperative-Perception Architecture]{Proposed Cooperative-Perception Architecture: Local Processing, V2X Payloads, Optional Edge Fusion, and Cloud Support.}
   \label{fig:proposed-av-architecture}
 \end{figure}
@@ -1811,26 +1528,7 @@ summarises the overall evaluation progression.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.98\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\scriptsize,
-      stage/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=3.2cm, minimum height=1.0cm, inner sep=4pt},
-      flow/.style={-{Stealth[length=2mm]}, thick}
-    ]
-      \node[stage] (input) at (0,0)
-        {Recorded or simulated\\vehicle sensor workload};
-      \node[stage] (baseline) at (4.6,0)
-        {A: Vehicle-only\\local perception baseline};
-      \node[stage] (distributed) at (9.2,0)
-        {B: Edge offload\\C: Multi-agent fusion\\if resources permit};
-      \node[stage] (compare) at (13.8,0)
-        {Compare latency and quality;\\measure network and resource use;\\check local fallback};
-      \draw[flow] (input.east) -- (baseline.west);
-      \draw[flow] (baseline.east) -- (distributed.west);
-      \draw[flow] (distributed.east) -- (compare.west);
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.98\linewidth]{images/bw/fig_10_experimental_workflow.png}
   \caption{Proposed Experimental Evaluation Workflow.}
   \label{fig:experimental-workflow}
 \end{figure}
@@ -2479,36 +2177,7 @@ Zeng et al.\ \cite{coedge2021}.
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.98\linewidth}{!}{%
-    \begin{tikzpicture}[
-      font=\small,
-      device/.style={draw, rounded corners, fill=gray!8, align=center,
-        text width=3.0cm, minimum height=1.25cm, inner sep=5pt},
-      flow/.style={-{Stealth[length=2mm]}, thick},
-      transfer/.style={-{Stealth[length=2mm]}, thick, dashed}
-    ]
-      \node[device] (input) at (-3.4,0)
-        {\textbf{Input}\\Sensor data};
-      \node[device] (nodea) at (0.5,0)
-        {\textbf{Edge device A}\\Layers 1--$k$\\Compute capacity};
-      \node[device] (nodeb) at (4.7,0)
-        {\textbf{Edge device B}\\Layers $k{+}1$--$m$\\Compute capacity};
-      \node[device] (nodec) at (8.9,0)
-        {\textbf{Edge device C}\\Layers $m{+}1$--$L$\\Compute capacity};
-      \node[device] (output) at (12.8,0)
-        {\textbf{Output}\\Inference result};
-      \draw[flow] (input.east) -- (nodea.west);
-      \draw[transfer] (nodea.east) -- (nodeb.west);
-      \draw[transfer] (nodeb.east) -- (nodec.west);
-      \draw[flow] (nodec.east) -- (output.west);
-      \node[align=center] at (4.7,2.0)
-        {\textbf{Adaptive partitioning based on device and link conditions}};
-      \node[font=\scriptsize,fill=white,inner sep=1pt] at (2.6,-1.8)
-        {Feature transfer};
-      \node[font=\scriptsize,fill=white,inner sep=1pt] at (6.8,-1.8)
-        {Feature transfer};
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.98\linewidth]{images/bw/fig_11_coedge_inference.png}
   \caption[Cooperative DNN Inference across Heterogeneous Edge Devices]{
     Conceptual view of cooperative DNN inference across heterogeneous edge
     devices. Original schematic based on Zeng et al.\ \cite{coedge2021};
@@ -2524,56 +2193,7 @@ study-specific results, not measurements from this project
 
 \begin{figure}[H]
   \centering
-  \resizebox{0.95\linewidth}{!}{%
-    \begin{tikzpicture}[
-      x=1.35cm,
-      y=0.065cm,
-      localbar/.style={draw=black, fill=gray!30},
-      cooperativebar/.style={draw=black, fill=gray!70},
-      font=\small
-    ]
-      \foreach \y in {0,20,40,60,70} {
-        \draw[gray!35] (0,\y) -- (8.5,\y);
-        \node[left] at (0,\y) {\y};
-      }
-      \draw[thick,->] (0,0) -- (0,75);
-      \draw[thick,->] (0,0) -- (8.5,0);
-      \node[rotate=90] at (-0.65,38) {Energy reduction (\%)};
-
-      \fill[localbar] (0.5,0) rectangle (0.9,39.2);
-      \node[above,font=\scriptsize] at (0.7,39.2) {39.2};
-      \fill[cooperativebar] (1.0,0) rectangle (1.4,66.9);
-      \node[above,font=\scriptsize] at (1.2,66.9) {66.9};
-      \node[font=\scriptsize,align=center,text width=1.8cm] at (0.95,-6)
-        {AlexNet};
-
-      \fill[localbar] (2.5,0) rectangle (2.9,37.8);
-      \node[above,font=\scriptsize] at (2.7,37.8) {37.8};
-      \fill[cooperativebar] (3.0,0) rectangle (3.4,64.9);
-      \node[above,font=\scriptsize] at (3.2,64.9) {64.9};
-      \node[font=\scriptsize,align=center,text width=1.8cm] at (2.95,-6)
-        {VGG-f};
-
-      \fill[localbar] (4.5,0) rectangle (4.9,11.5);
-      \node[above,font=\scriptsize] at (4.7,11.5) {11.5};
-      \fill[cooperativebar] (5.0,0) rectangle (5.4,46.0);
-      \node[above,font=\scriptsize] at (5.2,46.0) {46.0};
-      \node[font=\scriptsize,align=center,text width=1.8cm] at (4.95,-6)
-        {GoogLeNet};
-
-      \fill[localbar] (6.5,0) rectangle (6.9,10.9);
-      \node[above,font=\scriptsize] at (6.7,10.9) {10.9};
-      \fill[cooperativebar] (7.0,0) rectangle (7.4,25.5);
-      \node[above,font=\scriptsize] at (7.2,25.5) {25.5};
-      \node[font=\scriptsize,align=center,text width=1.8cm] at (6.95,-6)
-        {MobileNet};
-
-      \fill[gray!30] (4.3,73) rectangle (4.55,77);
-      \node[right,font=\scriptsize] at (4.55,75) {vs.\ local};
-      \fill[gray!70] (6.0,73) rectangle (6.25,77);
-      \node[right,font=\scriptsize] at (6.25,75) {vs.\ Musical Chair};
-    \end{tikzpicture}%
-  }
+  \includegraphics[width=0.90\linewidth]{images/bw/fig_12_coedge_energy_saving.png}
   \caption[CoEdge Energy Savings across Four CNNs]{
     Energy reductions reported by Zeng et al.\ \cite{coedge2021} for
     four CNNs, relative to local inference and Musical Chair. Redrawn from
