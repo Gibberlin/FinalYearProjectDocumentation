@@ -873,22 +873,22 @@ in the proposed project.
         {V2V} (v2.west);
       \draw[v2v] (v2.east) -- node[above, fill=white, inner sep=1pt]
         {V2V} (vn.west);
-      \draw[v2i] ([xshift=-0.2cm]v1.north) --
-        ([xshift=-0.65cm]edge.west)
-        node[midway, left=1mm, align=right, fill=white, inner sep=1pt]
+      \draw[v2i] ([xshift=-0.25cm]v1.north) --
+        ([yshift=-0.08cm]edge.west)
+        node[midway, above left=0.5mm, align=center, fill=white, inner sep=1pt]
         {V2I\\selected payload};
-      \draw[v2i] ([xshift=0.2cm]edge.west) --
-        ([xshift=0.2cm]v1.north)
-        node[midway, left=1mm, align=right, fill=white, inner sep=1pt]
+      \draw[v2i] ([yshift=-0.30cm]edge.west) --
+        ([xshift=0.25cm]v1.north)
+        node[midway, below right=0.5mm, align=center, fill=white, inner sep=1pt]
         {fresh\\contribution};
-      \draw[v2i] (v2.north) -- (edge.south)
-        node[midway, right=1mm, fill=white, inner sep=1pt] {V2I};
-      \draw[v2i] ([xshift=0.2cm]edge.south) --
-        ([xshift=0.2cm]v2.north);
-      \draw[v2i] ([xshift=0.2cm]vn.north) --
-        ([xshift=0.65cm]edge.east);
-      \draw[v2i] ([xshift=0.65cm]edge.east) --
-        ([xshift=-0.2cm]vn.north);
+      \draw[v2i] ([xshift=-0.15cm]v2.north) -- ([xshift=-0.15cm]edge.south)
+        node[midway, left=1mm, fill=white, inner sep=1pt] {V2I};
+      \draw[v2i] ([xshift=0.15cm]edge.south) --
+        ([xshift=0.15cm]v2.north);
+      \draw[v2i] ([xshift=0.25cm]vn.north) --
+        ([yshift=-0.08cm]edge.east);
+      \draw[v2i] ([yshift=-0.30cm]edge.east) --
+        ([xshift=-0.25cm]vn.north);
       \draw[backhaul] ([xshift=0.2cm]edge.north) --
         ([xshift=0.2cm]cloud.south);
       \node[align=center] at (0,5.25)
@@ -1395,7 +1395,7 @@ Figure~\ref{fig:feasibility-assessment-framework}.
       font=\scriptsize,
       block/.style={draw, rounded corners, fill=gray!8, align=center,
         text width=3.4cm, minimum height=1.0cm, inner sep=4pt},
-      criteria/.style={draw, rounded corners, fill=gray!5, align=left,
+      criteria/.style={draw, rounded corners, fill=gray!5, align=center,
         text width=4.3cm, minimum height=1.4cm, inner sep=4pt},
       flow/.style={-{Stealth[length=2mm]}, thick}
     ]
@@ -2054,24 +2054,24 @@ result constitutes a standalone deployment safety claim.
   \centering
   \begin{minipage}[t]{0.48\textwidth}
     \centering
-    \includegraphics[width=0.96\linewidth]{images/carla_ground_truth_clear.png}\\
+    \includegraphics[width=0.96\linewidth]{images/bw/carla_ground_truth_clear_bw.png}\\
     \small Clear weather
   \end{minipage}\hfill
   \begin{minipage}[t]{0.48\textwidth}
     \centering
-    \includegraphics[width=0.96\linewidth]{images/carla_ground_truth_rain.png}\\
+    \includegraphics[width=0.96\linewidth]{images/bw/carla_ground_truth_rain_bw.png}\\
     \small Rain weather
   \end{minipage}
 
   \vspace{0.4em}
   \begin{minipage}[t]{0.48\textwidth}
     \centering
-    \includegraphics[width=0.96\linewidth]{images/carla_ground_truth_fog.png}\\
+    \includegraphics[width=0.96\linewidth]{images/bw/carla_ground_truth_fog_bw.png}\\
     \small Fog weather
   \end{minipage}\hfill
   \begin{minipage}[t]{0.48\textwidth}
     \centering
-    \includegraphics[width=0.96\linewidth]{images/carla_ground_truth_night.png}\\
+    \includegraphics[width=0.96\linewidth]{images/bw/carla_ground_truth_night_bw.png}\\
     \small Night weather
   \end{minipage}
   \caption[CARLA Ground-Truth Labels under Four Weather Conditions]{CARLA ground-truth vehicle and pedestrian boxes projected into
@@ -2085,12 +2085,12 @@ result constitutes a standalone deployment safety claim.
   \centering
   \begin{minipage}[t]{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{images/carla_demo_frame_0001.png}\\
+    \includegraphics[width=\linewidth]{images/bw/carla_demo_frame_0001_bw.png}\\
     \small Clip at 00:01
   \end{minipage}\hfill
   \begin{minipage}[t]{0.48\textwidth}
     \centering
-    \includegraphics[width=\linewidth]{images/carla_demo_frame_0009.png}\\
+    \includegraphics[width=\linewidth]{images/bw/carla_demo_frame_0009_bw.png}\\
     \small Clip at 00:09
   \end{minipage}
   \caption[Annotated CARLA YOLOv8 Demo Frames]{Annotated CARLA demo frames from a separate 600-frame GPU FP32
@@ -2101,7 +2101,7 @@ result constitutes a standalone deployment safety claim.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.88\textwidth]{images/carla_detector_latency.png}
+  \includegraphics[width=0.88\textwidth]{images/bw/carla_detector_latency_bw.png}
   \caption[YOLOv8n Detector Latency Benchmark (198 Frames)]{Mean model-only and end-to-end detector latency for 198 frames
   per configuration. The dashed line marks the 33.3\,ms frame-time
   reference for 30 FPS. CPU FP32 end-to-end mean exceeds the reference;
@@ -2133,7 +2133,7 @@ PyTorch (\texttt{best\_\allowbreak model.pth}, deployed in Node~1 as
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{images/kitti_training_results.png}
+  \includegraphics[width=0.96\textwidth]{images/bw/kitti_training_results_bw.png}
   \caption[KITTI \texttt{AVControlModel} Training Loss and Pedal Parity]{KITTI \texttt{AVControlModel} training and validation normalized
   MSE loss convergence (best checkpoint at epoch~121) and unseen test-set
   throttle/brake prediction parity (\texttt{kritty/\allowbreak kitti\_\allowbreak motion\_\allowbreak control/\allowbreak train\_\allowbreak model.py}).}
@@ -2154,7 +2154,7 @@ zero collisions and 0.17--0.32\,ms inference at 50\,Hz.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\textwidth]{images/kitti_dashboard_preview.png}
+  \includegraphics[width=0.94\textwidth]{images/bw/kitti_dashboard_preview_bw.png}
   \caption[KITTI Real-World Frame Perception and Edge-Control HUD]{KITTI real-world sequence perception and edge-control HUD
   (\texttt{2011\_\allowbreak 09\_\allowbreak 26\_\allowbreak drive\_\allowbreak 0014\_\allowbreak sync},
   frame 0035/0050) showing $0.14^\circ$ steering error and 0.20\,ms model
@@ -2164,7 +2164,7 @@ zero collisions and 0.17--0.32\,ms inference at 50\,Hz.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.96\textwidth]{images/kitti_3d_sim_showcase.png}
+  \includegraphics[width=0.96\textwidth]{images/bw/kitti_3d_sim_showcase_bw.png}
   \caption[KITTI 3D Closed-Loop Autonomous Drive Showcase]{KITTI 3D closed-loop autonomous drive showcase across four camera
   perspectives (\texttt{simulate\_\allowbreak 3d\_\allowbreak drive.py}):
   623.0\,m urban mission completed in 50.9\,s at 44.0\,km/h average speed
@@ -2597,7 +2597,7 @@ literature figures, not the proposed system or results from this project
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.50\linewidth]{images/guo2023-edge-av-architecture.jpg}
+  \includegraphics[width=0.50\linewidth]{images/bw/guo2023-edge-av-architecture_bw.jpg}
   \caption[Edge-Computing Architecture for Autonomous Vehicles]{
     Architecture of autonomous vehicles based on edge computing.
     Reproduced from Ming \cite{guo2023}, Fig.~3, under the Creative
@@ -2607,7 +2607,7 @@ literature figures, not the proposed system or results from this project
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.54\linewidth]{images/guo2023-emergency-braking-speed.jpg}
+  \includegraphics[width=0.54\linewidth]{images/bw/guo2023-emergency-braking-speed_bw.jpg}
   \caption[Emergency-Braking Speed Curves]{
     Emergency-braking speed curves reported by Ming \cite{guo2023},
     Fig.~11. Reproduced under the Creative Commons Attribution 4.0
