@@ -47,9 +47,9 @@
 }
 
 \setbeamertemplate{footline}{%
-  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.8cm,rightskip=0.8cm]{footline}%
-    {\color{RuleGray}\rule{\dimexpr\paperwidth-1.6cm\relax}{0.5pt}}\par\vspace{3pt}%
-    {\scriptsize\color{MutedGray} Distributed Edge AI $\cdot$ \texttt{EdgeNodeCar} \& \texttt{EdgeServerNode} \hfill Slide \insertframenumber{} / \inserttotalframenumber}\par\vspace{6pt}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.2ex,leftskip=0.8cm,rightskip=0.8cm]{footline}%
+    {\color{RuleGray}\rule{\dimexpr\paperwidth-1.6cm\relax}{0.5pt}}\par\vspace{2pt}%
+    {\scriptsize\color{MutedGray} Distributed Edge AI $\cdot$ \texttt{EdgeNodeCar} \& \texttt{EdgeServerNode} \hfill Slide \insertframenumber{} / \inserttotalframenumber}\par%
   \end{beamercolorbox}%
 }
 
@@ -75,7 +75,7 @@
 \title[Edge-Assisted AV Navigation \& Safety]{Distributed Edge AI for Edge-Assisted Autonomous Navigation and Onboard Safety}
 \subtitle{B.Tech.\ Major Project Presentation (Session 2023--2027)}
 \author[BVEC CSE]{%
-  Anirban Saikia \and Avirup Roy \and Ritesh Kumar Das \and Hijbul Bahar Mazumder \and Syed Yashin Hussain\texorpdfstring{\\[0.3em]\small\textit{Supervisor: Mr.\ N Rana Singha, Assistant Professor, Dept.\ of CSE}}{; Supervisor: Mr. N Rana Singha}%
+  Anirban Saikia \and Avirup Roy \and Ritesh Kumar Das \and Hijbul Bahar Mazumder \and Syed Yashin Hussain\texorpdfstring{\\[0.3em]\small\textit{Under the guidance of: Mr.\ N Rana Singha, Assistant Professor, Dept.\ of CSE}}{; Under the guidance of: Mr. N Rana Singha}%
 }
 \institute[BVEC, Assam]{Department of Computer Science \& Engineering $\cdot$ Barak Valley Engineering College}
 \date{2026}
@@ -100,7 +100,7 @@
     \textbf{\color{CobaltBlue}4} & Hijbul Bahar Mazumder & 242050007003 \\
     \textbf{\color{CobaltBlue}5} & Syed Yashin Hussain & 242050007014 \\
   \end{tabular}}\\[0.85em]
-  {\footnotesize\color{NavyDark}\textbf{Supervisor:} Mr.\ N Rana Singha, Assistant Professor\\[0.2em]
+  {\footnotesize\color{NavyDark}\textbf{Under the guidance of:} Mr.\ N Rana Singha, Assistant Professor\\[0.2em]
   \textbf{Department of Computer Science \& Engineering}\\
   Barak Valley Engineering College, Nirala, Sribhumi -- 788701, Assam}
   \vfill
@@ -541,24 +541,23 @@
 \end{frame}
 
 % ==================================================
-% SLIDE 13: SPEED-ADAPTIVE AEB (COLOR)
+% SLIDE 14: SPEED-ADAPTIVE AEB (COLOR)
 % ==================================================
 \begin{frame}{Speed-Adaptive AEB \& Stopping-Distance Envelope}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.54\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{color_aeb_envelope.png}
-    \end{column}
-    \begin{column}{0.43\textwidth}
-      \scriptsize
+      \footnotesize
       \begin{block}{Closed Gap in \texttt{live\_demo.py}}
         \begin{itemize}
           \item Legacy fixed $5.0$\,m trigger was insufficient at $25$\,km/h ($6.72$\,m stopping distance).
           \item Implemented speed-adaptive trigger ($\tau=1.0$\,s, $a=5.0\,\text{m/s}^2$) and $+1.0$\,m release hysteresis:
         \end{itemize}
       \end{block}
-      \vspace{0.35em}
+      \vspace{0.55em}
       {\centering
+      \small
+      \setlength{\tabcolsep}{8pt}
+      \renewcommand{\arraystretch}{1.28}
       \begin{tabular}{@{}cccc@{}}
         \toprule
         $v$ & $d_{\mathrm{total}}$ & $d_{\mathrm{trigger}}$ & $d_{\mathrm{release}}$ \\
@@ -569,8 +568,12 @@
         50\,km/h & 25.50\,m & \textbf{35.18\,m} & 36.18\,m \\
         \bottomrule
       \end{tabular}\par}
-      \vspace{0.35em}
-      {\tiny\color{SlateText}\textit{Note:} $d_{\mathrm{total}}$: $\tau = 0.1$\,s, $a = 4\,\text{m/s}^2$; trigger: $\tau = 1.0$\,s, $a = 5\,\text{m/s}^2$; not yet validated by measured braking tests.\par}
+      \vspace{0.55em}
+      {\scriptsize\color{SlateText}\textit{Note:} $d_{\mathrm{total}}$: $\tau = 0.1$\,s, $a = 4\,\text{m/s}^2$; trigger: $\tau = 1.0$\,s, $a = 5\,\text{m/s}^2$; not yet validated by measured braking tests.\par}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{color_aeb_envelope.png}
     \end{column}
   \end{columns}
 \end{frame}
