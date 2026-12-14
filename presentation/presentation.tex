@@ -551,6 +551,7 @@
         \begin{itemize}
           \item Legacy fixed $5.0$\,m trigger was insufficient at $25$\,km/h ($6.72$\,m stopping distance).
           \item Implemented speed-adaptive trigger ($\tau=1.0$\,s, $a=5.0\,\text{m/s}^2$) and $+1.0$\,m release hysteresis:
+          \item \textbf{Adaptive Trigger:} $\max(5.0,\; v\tau + v^2/2a + 2.0)$
         \end{itemize}
       \end{block}
       \vspace{0.55em}
@@ -596,7 +597,7 @@
         \scriptsize
         \begin{itemize}
           \item \textbf{1.0002$\times$ Dijkstra match} across $n=10$ routes on the contracted 714-edge \texttt{Town04} graph (9/10 exact).
-          \item Canonical detour: $670.5\,\text{m} \rightarrow 778.4\,\text{m}$ around a $500\times$ penalized corridor in \textbf{38.8\,ms}.
+          \item \textbf{Detour test:} When a road is marked $500\times$ costlier, the car reroutes ($670.5\,\text{m} \rightarrow 778.4\,\text{m}$) in just \textbf{38.8\,ms}.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -628,7 +629,7 @@
         \scriptsize
         \begin{minipage}[t][1.35cm][t]{\linewidth}
           \raggedright
-          \textbf{OPV2V + CoBEVT:} Spawn connected cars in CARLA; project neighbor YOLO detections into ego frame via \texttt{carla\_cooperative\_perception.py}.
+          \textbf{OPV2V + CoBEVT:} Spawn connected cars in CARLA; project neighbor YOLO detections into ego frame.
         \end{minipage}
       \end{block}
     \end{column}
@@ -658,7 +659,7 @@
         \scriptsize
         \begin{minipage}[t][1.35cm][t]{\linewidth}
           \raggedright
-          \textbf{FL4CAV (2024):} Train \texttt{FusedControlModel} closed-loop across CARLA towns via FedAvg and validate on embedded edge hardware.
+          \textbf{FL4CAV (2024):} Train \texttt{FusedControlModel} closed-loop across CARLA towns and validate on embedded edge hardware.
         \end{minipage}
       \end{block}
     \end{column}
